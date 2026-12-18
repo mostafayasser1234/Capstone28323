@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Blouby: AI-Powered Personalized Learning Assistant — Fayoum STEM Group 28323</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Publication-Grade Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            porcelain: '#F8FAFC',
+            ink: '#0F172A',
+            navy: '#1E3A8A',
+            cobalt: '#2563EB',
+            tealAcc: '#0891B2',
+            muted: '#64748B',
+            emeraldOk: '#059669',
+            amberWarn: '#D97706',
+            crimsonErr: '#DC2626',
+            cadDark: '#0F172A',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js r128, Chart.js 4.4.1, Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Academic Engineering Card */
+    .paper-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dark .paper-card {
+      background-color: #111827;
+      border-color: #1E293B;
+      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Dark Industrial CAD Studio Grid */
+    .cad-grid {
+      background-color: #0F172A;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Subtle Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D Canvas Touch Safety */
+    #three-canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+      cursor: grab;
+    }
+    #three-canvas-container canvas:active {
+      cursor: grabbing;
+    }
+
+    input[type="range"] {
+      accent-color: #2563EB;
+      cursor: pointer;
+    }
+
+    .math-block {
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: auto;
+    }
+
+    /* Reading Progress Bar */
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, #1E3A8A, #2563EB, #0891B2);
+      z-index: 70;
+      transition: width 0.08s linear;
+    }
+
+    /* Floating AI Orb Breathing Ring */
+    @keyframes orbPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45), 0 10px 25px -5px rgba(15, 23, 42, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0), 0 12px 28px -5px rgba(37, 99, 235, 0.45); }
+    }
+    .ai-orb-pulse {
+      animation: orbPulse 2.6s infinite ease-in-out;
+    }
+
+    /* Voice Waveform Bars */
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .voice-bar {
+      animation: waveBar 0.7s infinite ease-in-out;
+      transform-origin: center;
+    }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .ai-orb-pulse, .voice-bar { animation: none !important; }
+      html { scroll-behavior: auto !important; }
+    }
+
+    /* Print / Export Brief Clean Layout */
+    @media print {
+      header, #ai-orb-btn, #ai-drawer-backdrop, #ai-drawer, #reading-progress { display: none !important; }
+      body { background: #FFFFFF !important; color: #0F172A !important; }
+      .paper-card { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-porcelain text-ink dark:bg-[#0B1120] dark:text-[#F1F5F9] antialiased selection:bg-cobalt/15 selection:text-navy dark:selection:text-blue-200">
+
+  <!-- Top Reading Progress Bar -->
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <!-- ==================== STICKY GLASS HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/90 dark:bg-[#0B1120]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#overview" class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-navy text-white flex items-center justify-center font-display font-extrabold text-sm tracking-tight shadow-sm">
+            BL
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-base tracking-tight text-ink dark:text-white">BLOUBY</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-muted dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                Fayoum STEM • Group 28323
+              </span>
+            </div>
+            <div class="text-[11px] text-muted dark:text-slate-400 font-mono sm:hidden">Group 28323</div>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-muted dark:text-slate-300">
+          <a href="#overview" class="hover:text-cobalt dark:hover:text-blue-400 transition">Overview</a>
+          <a href="#hardware-3d" class="hover:text-cobalt dark:hover:text-blue-400 transition">3D CAD</a>
+          <a href="#context-graphs" class="hover:text-cobalt dark:hover:text-blue-400 transition">Context</a>
+          <a href="#architecture" class="hover:text-cobalt dark:hover:text-blue-400 transition">Architecture</a>
+          <a href="#validation" class="hover:text-cobalt dark:hover:text-blue-400 transition">Validation</a>
+          <a href="#bom-circuit" class="hover:text-cobalt dark:hover:text-blue-400 transition">BOM &amp; Safety</a>
+          <a href="#edp-team" class="hover:text-cobalt dark:hover:text-blue-400 transition">Team &amp; EDP</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="print-brief-btn" aria-label="Print or Export Brief" title="Print / Export Brief" class="hidden sm:inline-flex min-h-[44px] px-3 py-2 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-ink dark:text-slate-200 hover:border-cobalt transition">
+            <i data-lucide="printer" class="w-4 h-4 text-cobalt"></i>
+            <span>Print Brief</span>
+          </button>
+          <button id="theme-toggle" aria-label="Toggle Light/Dark Theme" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-muted dark:text-slate-300 hover:text-ink dark:hover:text-white transition">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+          </button>
+          <button id="mobile-menu-btn" aria-label="Open Navigation Menu" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-ink dark:text-slate-200">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120]">
+      <div class="px-4 py-3 space-y-1">
+        <a href="#overview" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">Overview &amp; KPIs</a>
+        <a href="#hardware-3d" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">3D CAD Studio</a>
+        <a href="#context-graphs" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">Egypt Context &amp; Pedagogy</a>
+        <a href="#architecture" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">Edge-Cloud Architecture</a>
+        <a href="#validation" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">Scientific Validation Graphs</a>
+        <a href="#bom-circuit" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">Hardware BOM &amp; Safety</a>
+        <a href="#edp-team" class="mobile-nav-link block px-3 py-3 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-900">Team 28323, EDP &amp; APA</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ==================== SECTION 1: HERO & VERIFIED METRICS STRIP ==================== -->
+    <section id="overview" class="pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl space-y-5 reveal">
+          <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold text-navy dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 px-3 py-1.5 rounded-md">
+            <span>Fayoum STEM School</span>
+            <span>•</span>
+            <span>Group 28323</span>
+            <span>•</span>
+            <span>Grade 12 Semester 1 (2026–2027)</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-ink dark:text-white leading-[1.12]">
+            Blouby: AI-Powered Personalized Learning Assistant
+          </h1>
+
+          <p class="text-base sm:text-lg text-muted dark:text-slate-300 leading-relaxed">
+            An edge-cloud IoT educational hardware system uniting a dedicated <strong>Raspberry Pi 4 Model B (8 GB)</strong> voice-and-touch device with a policy-guarded <strong>Agent Harness</strong> backend. Engineered for <strong>Learn</strong>, <strong>Solve</strong>, and <strong>Practice</strong> STEM tutoring aligned with <strong>Egypt Vision 2030</strong> and <strong>UN SDGs 3, 4, and 9</strong>.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-200 border border-slate-200 dark:border-slate-800">Egypt Vision 2030</span>
+            <span class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-200 border border-slate-200 dark:border-slate-800">UN SDG 3 (Well-being)</span>
+            <span class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-200 border border-slate-200 dark:border-slate-800">UN SDG 4 (Quality Education)</span>
+            <span class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-200 border border-slate-200 dark:border-slate-800">UN SDG 9 (Innovation)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button id="hero-ai-launch" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-cobalt hover:bg-navy text-white transition shadow-sm">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              Talk to Blouby AI
+            </button>
+            <a href="#validation" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-navy hover:bg-cobalt text-white transition shadow-sm">
+              <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+              Inspect Validation Graphs
+            </a>
+            <a href="#hardware-3d" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-ink dark:text-white border border-slate-300 dark:border-slate-700 hover:border-cobalt transition">
+              <i data-lucide="box" class="w-4 h-4"></i>
+              Open 3D CAD Studio
+            </a>
+          </div>
+        </div>
+
+        <!-- 5 Verified KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-10 reveal">
+          <div class="paper-card rounded-xl p-4 border-t-4 border-t-emeraldOk">
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted dark:text-slate-400 uppercase">
+              <span>Strict Accuracy</span>
+              <span class="text-emeraldOk font-bold">≥80% Target</span>
+            </div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-ink dark:text-white mt-2">
+              <span class="kpi-counter" data-target="88.0" data-decimals="1">0</span>%
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-1">132/150 • <strong>91.67%</strong> weighted</p>
+          </div>
+
+          <div class="paper-card rounded-xl p-4 border-t-4 border-t-cobalt">
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted dark:text-slate-400 uppercase">
+              <span>Voice Latency</span>
+              <span class="text-cobalt font-bold">3 Trials</span>
+            </div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-ink dark:text-white mt-2">
+              <span class="kpi-counter" data-target="3.427" data-decimals="3">0</span> <span class="text-base font-mono">s</span>
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-1">Range 2.381–4.570 s ($\Delta T=2.189\text{ s}$)</p>
+          </div>
+
+          <div class="paper-card rounded-xl p-4 border-t-4 border-t-emeraldOk">
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted dark:text-slate-400 uppercase">
+              <span>Policy Gate</span>
+              <span class="text-emeraldOk font-bold">54/54 Cases</span>
+            </div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-ink dark:text-white mt-2">
+              <span class="kpi-counter" data-target="100" data-decimals="0">0</span>%
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-1">12 allowed • 42 blocked ($X=R\land V\land P$)</p>
+          </div>
+
+          <div class="paper-card rounded-xl p-4 border-t-4 border-t-tealAcc">
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted dark:text-slate-400 uppercase">
+              <span>Evaluated Power</span>
+              <span class="text-tealAcc font-bold">7.70 W × 8 h</span>
+            </div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-ink dark:text-white mt-2">
+              <span class="kpi-counter" data-target="61.6" data-decimals="1">0</span> <span class="text-base font-mono">Wh/d</span>
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-1">221,760 J/day (4 evaluated loads)</p>
+          </div>
+
+          <div class="paper-card rounded-xl p-4 border-t-4 border-t-navy sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted dark:text-slate-400 uppercase">
+              <span>Prototype Cost</span>
+              <span class="text-navy dark:text-blue-400 font-bold">BOM Total</span>
+            </div>
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-ink dark:text-white mt-2">
+              <span class="kpi-counter" data-target="8480" data-decimals="0">0</span> <span class="text-base font-mono">EGP</span>
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-1">RPi 4B 8GB + 3D-printed chassis</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: DEDICATED DARK CAD STUDIO (THREE.JS) ==================== -->
+    <section id="hardware-3d" class="py-14 sm:py-20 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 reveal">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">Portfolio Figure 2 • Dark Industrial CAD Studio</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink dark:text-white mt-1">3D Physical Hardware Prototype Inspector</h2>
+            <p class="text-sm text-muted dark:text-slate-400 mt-1 max-w-2xl">
+              Drag to orbit, pinch or scroll to zoom. Switch camera presets or toggle <strong>Exploded Internals</strong> to inspect the Raspberry Pi 4B (8 GB), 3 aluminum heatsinks, and GPIO-wired 5V cooling fan.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-explode" class="min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-white hover:bg-cobalt transition flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              <span>Exploded / X-Ray Internals</span>
+            </button>
+            <button id="btn-autospin" class="min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-ink dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-cobalt transition flex items-center gap-2">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              <span>Auto-Rotate: ON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
+          <div class="lg:col-span-8 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-800 shadow-lg bg-cadDark flex flex-col">
+            <div class="px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-mono text-slate-400 mr-1">CAMERA:</span>
+                <button data-cam="front" class="cam-btn px-2.5 py-1.5 rounded text-xs font-mono bg-cobalt text-white">Front View</button>
+                <button data-cam="topRight" class="cam-btn px-2.5 py-1.5 rounded text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700">Top-Right View</button>
+                <button data-cam="top" class="cam-btn px-2.5 py-1.5 rounded text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700">Top View</button>
+                <button data-cam="back" class="cam-btn px-2.5 py-1.5 rounded text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700">Back View</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-mono text-slate-400 mr-1">SCREEN:</span>
+                <button data-screen="learn" class="screen-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-emeraldOk text-white">Learn</button>
+                <button data-screen="solve" class="screen-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Solve</button>
+                <button data-screen="practice" class="screen-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Practice</button>
+                <button data-screen="voice" class="screen-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Voice</button>
+              </div>
+            </div>
+
+            <div id="three-canvas-container" class="relative w-full h-[360px] sm:h-[440px] lg:h-[470px] cad-grid">
+              <div id="cad-hud-top" class="absolute top-3 left-3 z-10 pointer-events-none px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700 text-[11px] font-mono text-slate-300">
+                VIEW: FRONT • ENCLOSURE: ASSEMBLED • UI: LEARN
+              </div>
+              <div class="absolute bottom-3 left-3 z-10 pointer-events-none px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700 text-[11px] font-mono text-slate-400">
+                Drag to Orbit • Pinch / Scroll to Zoom
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <div class="paper-card rounded-xl p-5">
+              <div class="text-xs font-mono font-semibold uppercase text-cobalt mb-1">Active Component Callout</div>
+              <h3 id="cad-callout-title" class="font-display font-bold text-base text-ink dark:text-white">Front Angled Touchscreen &amp; Enclosure</h3>
+              <p id="cad-callout-desc" class="text-xs sm:text-sm text-muted dark:text-slate-400 mt-1.5 leading-relaxed">
+                Chamfered matte white/slate 3D-printed housing with cobalt trim, recessed 7-inch touchscreen, top USB microphone with pulsing status LED, and side speaker grille.
+              </p>
+            </div>
+
+            <div class="paper-card rounded-xl p-5 flex-1">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-sm text-ink dark:text-white">Documented GPIO &amp; Port Wiring</h3>
+                <span class="font-mono text-[11px] text-muted">RPi 4B 8GB</span>
+              </div>
+              <div class="space-y-2 font-mono text-xs">
+                <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span class="text-crimsonErr font-semibold">GPIO Pin 4 (+5V)</span>
+                  <span class="text-muted dark:text-slate-300">Cooling Fan (+ Red)</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span class="text-ink dark:text-slate-200 font-semibold">GPIO Pin 6 (GND)</span>
+                  <span class="text-muted dark:text-slate-300">Cooling Fan (− Black)</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span class="text-cobalt font-semibold">Micro-HDMI</span>
+                  <span class="text-muted dark:text-slate-300">7" Display Video</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span class="text-emeraldOk font-semibold">USB-A Ports</span>
+                  <span class="text-muted dark:text-slate-300">USB Mic, Speaker, Touch</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <span class="text-amberWarn font-semibold">USB-C Power</span>
+                  <span class="text-muted dark:text-slate-300">5V Regulated Adapter</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: EGYPT GRAND CHALLENGES & EXACT CONTEXT GRAPHS ==================== -->
+    <section id="context-graphs" class="py-14 sm:py-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="reveal">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">Portfolio Chapter 1 • National Context</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink dark:text-white mt-1">Egypt Grand Challenges &amp; Exact Context Graphs</h2>
+        </div>
+
+        <!-- Exact Graph (1) & Graph (2) Side-by-Side -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 reveal">
+          <!-- Graph (1): Learning Poverty 2D Scatter Plot -->
+          <div class="paper-card rounded-xl p-5">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div>
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Graph (1) • World Bank &amp; UNESCO UIS (2022)</span>
+                <h3 class="font-display font-bold text-base text-ink dark:text-white">Learning Poverty in Egypt: Boys vs. Girls (%)</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-red-50 dark:bg-red-950/50 text-crimsonErr border border-red-200 dark:border-red-900">EGY (65%, 74%)</span>
+            </div>
+            <p class="text-xs text-muted dark:text-slate-400 mb-3">
+              2D parity scatter plot showing Egypt above the $y=x$ parity line (Boys: 74%, Girls: 65%) relative to regional reference economies.
+            </p>
+            <div class="h-72">
+              <canvas id="chart-learning-poverty-scatter"></canvas>
+            </div>
+          </div>
+
+          <!-- Graph (2): Egypt School Sector Distribution Bar Chart -->
+          <div class="paper-card rounded-xl p-5">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div>
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Graph (2) • UNESCO / Reported Data (2025)</span>
+                <h3 class="font-display font-bold text-base text-ink dark:text-white">Egypt School Sector Distribution</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded font-mono text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-muted dark:text-slate-300">~25.8M Students</span>
+            </div>
+            <p class="text-xs text-muted dark:text-slate-400 mb-3">
+              Public schools represent <strong>84.4%</strong> (52,375) of total schools vs. <strong>15.6%</strong> (9,681) private schools, underscoring public-sector scale.
+            </p>
+            <div class="h-72">
+              <canvas id="chart-egypt-schools-bar"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prior Solutions Comparison Table -->
+        <div class="paper-card rounded-xl p-5 sm:p-6 reveal">
+          <h3 class="font-display font-bold text-lg text-ink dark:text-white mb-4">Prior Solutions Comparative Matrix</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm min-w-[680px]">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 font-mono text-[11px] uppercase text-muted">
+                  <th class="py-3 px-3">Evaluation Criterion</th>
+                  <th class="py-3 px-3">Private Tutoring</th>
+                  <th class="py-3 px-3">Digital Platforms</th>
+                  <th class="py-3 px-3">General AI Chatbots</th>
+                  <th class="py-3 px-3 text-navy dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/40 rounded-t-lg">Blouby (Group 28323)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-ink dark:text-slate-300">
+                <tr>
+                  <td class="py-3 px-3 font-semibold">Personalization</td>
+                  <td class="py-3 px-3">High, limited hours</td>
+                  <td class="py-3 px-3">Static pre-recorded</td>
+                  <td class="py-3 px-3">Prompt-dependent</td>
+                  <td class="py-3 px-3 bg-blue-50/40 dark:bg-blue-950/20 font-medium text-navy dark:text-blue-300">Adaptive Learn / Solve / Practice</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-semibold">Cost &amp; Distraction</td>
+                  <td class="py-3 px-3 text-crimsonErr">High recurring burden</td>
+                  <td class="py-3 px-3">Needs phone/PC</td>
+                  <td class="py-3 px-3">Distracting personal device</td>
+                  <td class="py-3 px-3 bg-blue-50/40 dark:bg-blue-950/20 font-medium text-emeraldOk">Dedicated 8,480 EGP edge hardware</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-semibold">Structured Reasoning</td>
+                  <td class="py-3 px-3">Instructor-dependent</td>
+                  <td class="py-3 px-3">Fixed video pacing</td>
+                  <td class="py-3 px-3 text-amberWarn">Direct unverified answers</td>
+                  <td class="py-3 px-3 bg-blue-50/40 dark:bg-blue-950/20 font-medium text-navy dark:text-blue-300">Step-by-step guided STEM reasoning</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-semibold">Validation &amp; Safety</td>
+                  <td class="py-3 px-3">Manual / informal</td>
+                  <td class="py-3 px-3">Non-interactive</td>
+                  <td class="py-3 px-3 text-crimsonErr">No deterministic policy gate</td>
+                  <td class="py-3 px-3 bg-blue-50/40 dark:bg-blue-950/20 font-medium text-emeraldOk">100% Policy Gate (54/54) + Validator</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Learn / Solve / Practice Walkthrough -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="font-display font-bold text-xl text-ink dark:text-white">Adaptive Learning Modes</h3>
+            <div class="paper-card rounded-xl p-4 border-l-4 border-l-cobalt">
+              <div class="font-display font-bold text-sm text-ink dark:text-white">1. Learn Mode</div>
+              <p class="text-xs text-muted dark:text-slate-400 mt-1">Structured concept explanations tailored to the student's profile and bilingual query.</p>
+            </div>
+            <div class="paper-card rounded-xl p-4 border-l-4 border-l-navy">
+              <div class="font-display font-bold text-sm text-ink dark:text-white">2. Solve Mode</div>
+              <p class="text-xs text-muted dark:text-slate-400 mt-1">Guided step-by-step problem solving with explicit mathematical verification.</p>
+            </div>
+            <div class="paper-card rounded-xl p-4 border-l-4 border-l-emeraldOk">
+              <div class="font-display font-bold text-sm text-ink dark:text-white">3. Practice Mode</div>
+              <p class="text-xs text-muted dark:text-slate-400 mt-1">Targeted practice questions and formative feedback persisted in PostgreSQL.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 paper-card rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <span class="font-mono text-xs font-semibold uppercase text-cobalt">Handout Section 6.2 • Worked Example</span>
+                  <h4 class="font-display font-bold text-lg text-ink dark:text-white mt-0.5">Solve Mode: $2x^2 - 5x + 2 = 0$</h4>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="solve-prev" class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-300 dark:border-slate-700 hover:border-cobalt">Prev</button>
+                  <button id="solve-next" class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-mono bg-navy text-white hover:bg-cobalt">Next Step</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                <button data-step="0" class="solve-tab min-h-[40px] px-2 py-2 rounded-lg text-xs font-mono font-semibold bg-navy text-white">1. Task &amp; Policy</button>
+                <button data-step="1" class="solve-tab min-h-[40px] px-2 py-2 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-muted">2. Discriminant</button>
+                <button data-step="2" class="solve-tab min-h-[40px] px-2 py-2 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-muted">3. Roots</button>
+                <button data-step="3" class="solve-tab min-h-[40px] px-2 py-2 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-muted">4. Verify</button>
+              </div>
+              <div id="solve-content" class="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 min-h-[160px] flex flex-col justify-center"></div>
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 italic">
+              <strong>Disclaimer:</strong> Illustrates the intended pedagogical reasoning principle of Solve Mode rather than a captured runtime execution trace.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: EDGE-CLOUD ARCHITECTURE & BOOLEAN GATE ==================== -->
+    <section id="architecture" class="py-14 sm:py-20 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="reveal">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">System Architecture &amp; Policy Guard</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink dark:text-white mt-1">Edge-Cloud Pipeline &amp; Boolean Authorization Gate</h2>
+        </div>
+
+        <!-- Edge-Cloud Pipeline Diagram -->
+        <div class="paper-card rounded-xl p-5 sm:p-6 reveal">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+            <button data-node="mic" class="arch-node text-left p-3.5 rounded-lg border-2 border-cobalt bg-blue-50/50 dark:bg-blue-950/30 transition">
+              <div class="font-mono text-[10px] font-bold text-cobalt uppercase">1. Edge Capture</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">USB Mic (16kHz PCM + VAD)</div>
+            </button>
+            <button data-node="rpi" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">2. Edge Compute</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">Raspberry Pi 4B (8 GB)</div>
+            </button>
+            <button data-node="wifi" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">3. Transport</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">Wi-Fi (REST + WebSocket)</div>
+            </button>
+            <button data-node="fastapi" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">4. Cloud API &amp; STT</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">FastAPI Backend + STT</div>
+            </button>
+            <button data-node="harness" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">5. Orchestration</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">Agent Harness (16 Tools)</div>
+            </button>
+            <button data-node="postgres" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">6. Persistence</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">PostgreSQL Database</div>
+            </button>
+            <button data-node="tts" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">7. Speech Output</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">TTS Synthesis</div>
+            </button>
+            <button data-node="ui" class="arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition">
+              <div class="font-mono text-[10px] font-bold text-muted uppercase">8. Edge Output</div>
+              <div class="font-display font-bold text-sm text-ink dark:text-white mt-0.5">7" Touchscreen &amp; Speaker</div>
+            </button>
+          </div>
+          <div id="arch-detail" class="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-ink dark:text-slate-200">
+            <strong>USB Mic (16 kHz / 16-bit PCM + VAD):</strong> Captures mono audio at 16,000 samples/s (256 kbps raw) and uses frame-energy Voice Activity Detection to segment student utterances.
+          </div>
+        </div>
+
+        <!-- Interactive Boolean Authorization Gate -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start reveal">
+          <div class="lg:col-span-6 paper-card rounded-xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-semibold uppercase text-cobalt">Deterministic Policy Gate</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800">$X = R \land V \land P$</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-ink dark:text-white">Interactive Boolean Authorization Gate</h3>
+            <p class="text-xs sm:text-sm text-muted dark:text-slate-400 mt-1 mb-4">
+              Every tool call inside the Agent Harness must satisfy all three predicates before deterministic execution.
+            </p>
+            <div class="space-y-3">
+              <label class="flex items-center justify-between p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                <div><div class="font-semibold text-sm">R — Registered Tool</div><div class="text-xs text-muted">Present in the 16-tool registry</div></div>
+                <input type="checkbox" id="toggle-r" checked class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                <div><div class="font-semibold text-sm">V — Validated Arguments</div><div class="text-xs text-muted">Passes strict schema validation</div></div>
+                <input type="checkbox" id="toggle-v" checked class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                <div><div class="font-semibold text-sm">P — Permitted Role</div><div class="text-xs text-muted">Session role authorized for tool</div></div>
+                <input type="checkbox" id="toggle-p" checked class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+              </label>
+            </div>
+            <div id="gate-output" class="mt-5 p-4 rounded-lg border flex items-center justify-between"></div>
+          </div>
+
+          <div class="lg:col-span-6 paper-card rounded-xl p-5 sm:p-6">
+            <h4 class="font-display font-bold text-base text-ink dark:text-white mb-3">8-State Truth Table ($X = R \land V \land P$)</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-center font-mono text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-muted">
+                    <th class="py-2">R</th><th class="py-2">V</th><th class="py-2">P</th><th class="py-2">X</th><th class="py-2">Decision</th>
+                  </tr>
+                </thead>
+                <tbody id="truth-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: EXACT SCIENTIFIC VALIDATION DASHBOARD ==================== -->
+    <section id="validation" class="py-14 sm:py-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal mb-6">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">Portfolio p. 32, Technical Handout &amp; Poster</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink dark:text-white mt-1">Exact Scientific Validation Dashboard</h2>
+          <p class="text-sm text-muted dark:text-slate-400 mt-1">
+            Inspect all verified experimental graphs simultaneously or filter by subsystem. Every chart dynamically adapts to Light &amp; Dark mode.
+          </p>
+        </div>
+
+        <!-- Filter Bar ("View All Graphs" default + individual filters) -->
+        <div class="flex flex-wrap gap-2 mb-6 reveal">
+          <button data-filter="all" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy text-white">View All Graphs</button>
+          <button data-filter="quality" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800">Answer Quality (150)</button>
+          <button data-filter="latency" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800">Voice Latency (3)</button>
+          <button data-filter="tools" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800">Tool-Use (50)</button>
+          <button data-filter="access" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800">Access Matrix (54)</button>
+          <button data-filter="power" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800">Power &amp; Energy</button>
+          <button data-filter="dsp" class="val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800">Acoustic VAD</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- RESULTS GRAPH (2): EDUCATIONAL ANSWER QUALITY (150 ATTEMPTS) -->
+          <div data-group="quality" class="val-card paper-card rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Results Graph (2) • 50 Prompts × 3 Runs = 150 Attempts</span>
+                <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emeraldOk border border-emerald-200 dark:border-emerald-900">EXCEEDED ≥80%</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-ink dark:text-white">Educational Answer Quality</h3>
+              <div class="h-60 mt-3">
+                <canvas id="chart-res-quality"></canvas>
+              </div>
+              <div class="mt-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 math-block text-xs">
+                $$A_{\text{strict}} = \frac{132}{150} = 88.0\% \quad \bullet \quad A_{\text{weighted}} = \frac{132 + 0.5(11)}{150} = 91.67\% \quad \bullet \quad C = \frac{143}{150} = 95.33\%$$
+              </div>
+            </div>
+            <div class="mt-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-[11px] text-amber-900 dark:text-amber-200">
+              <strong>Negative Results &amp; Scope:</strong> 11 attempts (7.3%) were partially correct and 7 (4.7%) yielded no final answer (retained in denominator). Repeated runs on 50 prompts are not statistically independent.
+            </div>
+          </div>
+
+          <!-- RESULTS GRAPH (3): VOICE PIPELINE LATENCY BREAKDOWN (3 TRIALS) -->
+          <div data-group="latency" class="val-card paper-card rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Results Graph (3) • 3 Successful Trials</span>
+                <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-blue-50 dark:bg-blue-950/50 text-cobalt border border-blue-200 dark:border-blue-900">Mean: 3.427 s</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-ink dark:text-white">Voice Pipeline Latency Breakdown</h3>
+              <div class="h-60 mt-3">
+                <canvas id="chart-res-latency"></canvas>
+              </div>
+              <div class="mt-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 math-block text-xs">
+                $$T_{\text{total}} = T_{\text{STT}} + T_{\text{AI}} + T_{\text{TTS}} + T_{\text{other}} \quad \bullet \quad \Delta T = 4.570 - 2.381 = 2.189\text{ s}$$
+              </div>
+            </div>
+            <div class="mt-3 p-3 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-muted dark:text-slate-400">
+              <strong>Scope Note:</strong> 3 successful trials are preliminary and insufficient to characterize all network or classroom load conditions.
+            </div>
+          </div>
+
+          <!-- RESULTS GRAPH (4): TOOL-USE EVIDENCE (50 QUESTIONS) -->
+          <div data-group="tools" class="val-card paper-card rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Results Graph (4) • 50 Questions Evaluation</span>
+                <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emeraldOk border border-emerald-200 dark:border-emerald-900">32/35 (91.43%)</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-ink dark:text-white">Tool-Use Evidence &amp; Compliance</h3>
+              <div class="h-60 mt-3">
+                <canvas id="chart-res-tools"></canvas>
+              </div>
+            </div>
+            <div class="mt-3 p-3 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-muted dark:text-slate-400">
+              <strong>Verification Note:</strong> Required-tool compliance is <strong>32/35 (91.43%)</strong>; overall compliance is <strong>46/50 (92.0%)</strong> as reported on the poster, with 2 omitted and 2 incomplete-evidence cases transparently documented.
+            </div>
+          </div>
+
+          <!-- RESULTS GRAPH (5): ACCESS-CONTROL CONFUSION MATRIX (54 CASES) -->
+          <div data-group="access" class="val-card paper-card rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Results Graph (5) • 54 Tested Cases</span>
+                <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emeraldOk border border-emerald-200 dark:border-emerald-900">100% (54/54)</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-ink dark:text-white">Access-Control Confusion Matrix</h3>
+
+              <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-center font-mono text-xs border-collapse">
+                  <thead>
+                    <tr>
+                      <th class="p-2"></th>
+                      <th class="p-2 text-muted uppercase">Observed: Allowed</th>
+                      <th class="p-2 text-muted uppercase">Observed: Blocked</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="p-2 text-right font-semibold text-muted uppercase">Expected:<br/>Should Allow</td>
+                      <td class="p-4 rounded-tl-xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-300 dark:border-emerald-800">
+                        <div class="text-2xl font-extrabold text-emeraldOk">12</div>
+                        <div class="text-[11px] text-emerald-700 dark:text-emerald-300">22.2% (True Allow)</div>
+                      </td>
+                      <td class="p-4 rounded-tr-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="text-2xl font-bold text-slate-400">0</div>
+                        <div class="text-[11px] text-muted">0.0% (False Block)</div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-2 text-right font-semibold text-muted uppercase">Expected:<br/>Should Block</td>
+                      <td class="p-4 rounded-bl-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="text-2xl font-bold text-slate-400">0</div>
+                        <div class="text-[11px] text-muted">0.0% (False Allow)</div>
+                      </td>
+                      <td class="p-4 rounded-br-xl bg-blue-50 dark:bg-blue-950/50 border-2 border-blue-300 dark:border-blue-800">
+                        <div class="text-2xl font-extrabold text-navy dark:text-blue-400">42</div>
+                        <div class="text-[11px] text-navy dark:text-blue-300">77.8% (True Block)</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+              <span><strong>Software Validation Suite:</strong> 163 backend + 125 device-runtime</span>
+              <span class="px-2.5 py-0.5 rounded font-mono font-bold bg-navy text-white">288 TESTS PASSED</span>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE ELECTRICAL POWER & MULTI-PERIOD ENERGY ANALYSIS (FULL WIDTH) -->
+          <div data-group="power" class="val-card lg:col-span-2 paper-card rounded-xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Physics &amp; Electrical Engineering • $P = VI$, $E = Pt$</span>
+                <h3 class="font-display font-bold text-lg text-ink dark:text-white">Interactive Electrical Power &amp; Multi-Period Energy Analysis</h3>
+              </div>
+              <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                <label for="hours-slider" class="text-xs font-semibold">Daily Usage:</label>
+                <input id="hours-slider" type="range" min="1" max="24" value="8" class="w-28 sm:w-40" />
+                <span id="hours-val" class="font-mono text-sm font-bold text-cobalt min-w-[62px]">8 h/day</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-5 h-60">
+                <canvas id="chart-power-dist"></canvas>
+              </div>
+              <div class="lg:col-span-7 h-60">
+                <canvas id="chart-energy-proj"></canvas>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 font-mono text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] text-muted">1 HOUR</div>
+                <div class="font-bold text-sm mt-0.5">7.70 Wh</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] text-muted">1 DAY</div>
+                <div id="e-daily-wh" class="font-bold text-sm text-cobalt mt-0.5">61.60 Wh</div>
+                <div id="e-joules" class="text-[10px] text-muted">221,760 J</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] text-muted">1 WEEK (7d)</div>
+                <div id="e-weekly" class="font-bold text-sm text-navy dark:text-blue-400 mt-0.5">431.2 Wh</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] text-muted">1 MONTH (30d)</div>
+                <div id="e-monthly" class="font-bold text-sm text-emeraldOk mt-0.5">1.848 kWh</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 col-span-2 sm:col-span-1">
+                <div class="text-[10px] text-muted">6 MONTHS (180d)</div>
+                <div id="e-6month" class="font-bold text-sm text-amberWarn mt-0.5">11.088 kWh</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-muted dark:text-slate-400 mt-3 italic">
+              <strong>Scope Note:</strong> Processor (4.00 W) + Display (3.00 W) = <strong>90.9%</strong> of evaluated load (7.70 W total). Excludes 5V mini cooling fan, USB-C adapter conversion losses, standby draw, and cloud server infrastructure.
+            </p>
+          </div>
+
+          <!-- ACOUSTIC DSP & PORTFOLIO P.21 VAD VISUALIZER (FULL WIDTH) -->
+          <div data-group="dsp" class="val-card lg:col-span-2 paper-card rounded-xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <span class="font-mono text-[11px] font-semibold text-cobalt uppercase">Portfolio p. 21 • Acoustic DSP &amp; Voice Activity Detection</span>
+                <h3 class="font-display font-bold text-lg text-ink dark:text-white">Amplitude vs. Time (s): Silence | Speech | Silence | Speech | Silence</h3>
+                <div class="text-xs font-mono text-muted mt-1">
+                  $E_{\text{frame}} = \frac{1}{M}\sum_{n=0}^{M-1}|x[n]|^2 \quad \bullet \quad f_s = 16\text{ kHz},\; 16\text{-bit PCM},\; f_N = 8\text{ kHz},\; T_s = 62.5\;\mu\text{s},\; R_b = 256\text{ kbps}$
+                </div>
+              </div>
+              <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                <label for="vad-thresh" class="text-xs font-semibold">VAD Threshold:</label>
+                <input id="vad-thresh" type="range" min="0.08" max="0.70" step="0.02" value="0.24" class="w-28 sm:w-36" />
+                <span id="vad-thresh-val" class="font-mono text-sm font-bold text-amberWarn">0.24</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div class="lg:col-span-9 rounded-xl bg-cadDark border border-slate-700 p-3 relative">
+                <div id="vad-energy-readout" class="absolute top-3 right-3 px-2.5 py-1 rounded font-mono text-[11px] font-semibold bg-emeraldOk text-white">
+                  Peak Speech $E_{\text{frame}}$: 0.412 ≥ 0.24 (DETECTED)
+                </div>
+                <canvas id="dsp-canvas" class="w-full h-52 block rounded"></canvas>
+              </div>
+              <div class="lg:col-span-3">
+                <table class="w-full text-left font-mono text-xs border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                  <thead class="bg-slate-100 dark:bg-slate-900 text-muted">
+                    <tr><th class="p-2">Window</th><th class="p-2">Samples</th><th class="p-2">PCM Size</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tr><td class="p-2">1 s</td><td class="p-2">16,000</td><td class="p-2 font-semibold">32 kB</td></tr>
+                    <tr><td class="p-2">5 s</td><td class="p-2">80,000</td><td class="p-2 font-semibold">160 kB</td></tr>
+                    <tr><td class="p-2">10 s</td><td class="p-2">160,000</td><td class="p-2 font-semibold">320 kB</td></tr>
+                  </tbody>
+                </table>
+                <p class="text-[11px] text-muted dark:text-slate-400 mt-2.5">
+                  Formal classroom SNR calibration &amp; WER logging remain pending for field deployment.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: HARDWARE BOM, VERIFICATION & SAFETY ==================== -->
+    <section id="bom-circuit" class="py-14 sm:py-20 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="reveal">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">Engineering Documentation</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink dark:text-white mt-1">Hardware BOM (8,480 EGP), Verification Matrix &amp; Safety</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
+          <div class="lg:col-span-7 paper-card rounded-xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-display font-bold text-lg text-ink dark:text-white">Itemized Hardware BOM</h3>
+              <span class="px-3 py-1 rounded font-mono text-xs font-bold bg-navy text-white">TOTAL: 8,480 EGP</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm min-w-[520px]">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 font-mono text-[11px] uppercase text-muted">
+                    <th class="py-2.5 px-2">Component</th>
+                    <th class="py-2.5 px-2">Qty</th>
+                    <th class="py-2.5 px-2">Notes</th>
+                    <th class="py-2.5 px-2 text-right">Cost</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="py-2.5 px-2 font-semibold">Raspberry Pi 4B (8 GB)</td><td class="py-2.5 px-2">1 pc</td><td class="py-2.5 px-2 text-muted">Edge compute &amp; audio/UI</td><td class="py-2.5 px-2 text-right font-mono">7,780 EGP</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">Power Adapter (USB-C)</td><td class="py-2.5 px-2">1 pc</td><td class="py-2.5 px-2 text-muted">5V regulated supply</td><td class="py-2.5 px-2 text-right font-mono">250 EGP</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">Micro-HDMI Cables</td><td class="py-2.5 px-2">3 pcs</td><td class="py-2.5 px-2 text-muted">Poster 3 pcs (35 EGP/unit p.29)</td><td class="py-2.5 px-2 text-right font-mono">150 EGP</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">USB Speaker</td><td class="py-2.5 px-2">1 pc</td><td class="py-2.5 px-2 text-muted">Poster 145 EGP (90 EGP p.29)</td><td class="py-2.5 px-2 text-right font-mono">145 EGP</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">USB Microphone</td><td class="py-2.5 px-2">2 pcs</td><td class="py-2.5 px-2 text-muted">16 kHz voice capture</td><td class="py-2.5 px-2 text-right font-mono">120 EGP</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">Mini Cooling Fan (5V)</td><td class="py-2.5 px-2">1 pc</td><td class="py-2.5 px-2 text-muted">GPIO Pin 4 (+5V) / Pin 6 (GND)</td><td class="py-2.5 px-2 text-right font-mono">35 EGP</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">7-inch Touchscreen</td><td class="py-2.5 px-2">1 pc</td><td class="py-2.5 px-2 text-muted">Capacitive display</td><td class="py-2.5 px-2 text-right font-mono text-emeraldOk">Reused (0 EGP)</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">Heatsinks</td><td class="py-2.5 px-2">3 pcs</td><td class="py-2.5 px-2 text-muted">Passive SoC cooling</td><td class="py-2.5 px-2 text-right font-mono text-emeraldOk">Free (0 EGP)</td></tr>
+                  <tr><td class="py-2.5 px-2 font-semibold">3D-Printed Enclosure</td><td class="py-2.5 px-2">1 pc</td><td class="py-2.5 px-2 text-muted">School 3D-printed housing</td><td class="py-2.5 px-2 text-right font-mono text-emeraldOk">School Lab (0 EGP)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 paper-card rounded-xl p-5 sm:p-6">
+            <h3 class="font-display font-bold text-lg text-ink dark:text-white mb-4">Design Verification Matrix (Table 10)</h3>
+            <div class="space-y-3 text-xs">
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div><div class="font-semibold">AI Accuracy ≥ 80%</div><div class="text-muted">Measured: 88.0% strict (132/150)</div></div>
+                <span class="px-2 py-1 rounded font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emeraldOk">EXCEEDED</span>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div><div class="font-semibold">Real-Time Voice Response</div><div class="text-muted">3.427 s mean (3 trials; no limit set)</div></div>
+                <span class="px-2 py-1 rounded font-mono font-bold bg-blue-100 dark:bg-blue-950 text-cobalt">MEASURED</span>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div><div class="font-semibold">Acoustic Sensing &amp; DSP</div><div class="text-muted">16 kHz PCM &amp; VAD; calibration pending</div></div>
+                <span class="px-2 py-1 rounded font-mono font-bold bg-amber-100 dark:bg-amber-950 text-amberWarn">PARTIAL</span>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div><div class="font-semibold">Power Efficiency</div><div class="text-muted">61.6 Wh/day (4 loads; no limit set)</div></div>
+                <span class="px-2 py-1 rounded font-mono font-bold bg-blue-100 dark:bg-blue-950 text-cobalt">EVALUATED</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+          <div class="paper-card rounded-xl p-4"><div class="font-display font-bold text-sm mb-1">PPE &amp; Lab Safety</div><p class="text-xs text-muted">Lab coats, gloves, and safety glasses worn during assembly and 3D-print finishing.</p></div>
+          <div class="paper-card rounded-xl p-4"><div class="font-display font-bold text-sm mb-1">Power Disconnect</div><p class="text-xs text-muted">5V USB-C power disconnected prior to all GPIO Pin 4/6 fan wiring and cable changes.</p></div>
+          <div class="paper-card rounded-xl p-4"><div class="font-display font-bold text-sm mb-1">Thermal Protection</div><p class="text-xs text-muted">3 aluminum heatsinks + active 5V fan + rear ventilation slots prevent thermal throttling.</p></div>
+          <div class="paper-card rounded-xl p-4"><div class="font-display font-bold text-sm mb-1">3D Enclosure Shielding</div><p class="text-xs text-muted">Custom enclosure isolates PCB traces, connectors, and touchscreen edges from contact.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7: TEAM 28323, 11-WEEK EDP, OUTCOMES, ROADMAP & APA ==================== -->
+    <section id="edp-team" class="py-14 sm:py-20 bg-white dark:bg-[#0B1120]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+        <!-- 11-Week EDP Timeline -->
+        <div class="reveal">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">Engineering Design Process • Logbook</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink dark:text-white mt-1 mb-5">11-Week EDP Timeline (Weeks 2–11, Sep 13 – Nov 26)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="paper-card rounded-xl p-4 border-t-4 border-t-navy">
+              <div class="font-mono text-[11px] font-semibold text-navy dark:text-blue-400">WEEKS 2–3 (SEP 13–26)</div>
+              <div class="font-display font-bold text-sm mt-1">Define &amp; Research</div>
+              <p class="text-xs text-muted mt-1">Grand Challenge framing, UNESCO/World Bank analysis, prior solutions, requirements.</p>
+            </div>
+            <div class="paper-card rounded-xl p-4 border-t-4 border-t-cobalt">
+              <div class="font-mono text-[11px] font-semibold text-cobalt">WEEKS 4–5 (SEP 27–OCT 10)</div>
+              <div class="font-display font-bold text-sm mt-1">Design &amp; Architect</div>
+              <p class="text-xs text-muted mt-1">Edge-cloud architecture, PostgreSQL schema, 3D CAD enclosure, BOM procurement.</p>
+            </div>
+            <div class="paper-card rounded-xl p-4 border-t-4 border-t-emeraldOk">
+              <div class="font-mono text-[11px] font-semibold text-emeraldOk">WEEKS 6–8 (OCT 11–31)</div>
+              <div class="font-display font-bold text-sm mt-1">Build &amp; Integrate</div>
+              <p class="text-xs text-muted mt-1">RPi 4B assembly, 3D printing, FastAPI + 16-tool Agent Harness, 288 software tests.</p>
+            </div>
+            <div class="paper-card rounded-xl p-4 border-t-4 border-t-amberWarn">
+              <div class="font-mono text-[11px] font-semibold text-amberWarn">WEEKS 9–11 (NOV 1–26)</div>
+              <div class="font-display font-bold text-sm mt-1">Test &amp; Present</div>
+              <p class="text-xs text-muted mt-1">150-attempt accuracy, 3 latency trials, 54 policy checks, portfolio, poster, defense.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEM Learning Outcomes + Recommendations Roadmap -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
+          <div class="lg:col-span-5 paper-card rounded-xl p-5 sm:p-6">
+            <h3 class="font-display font-bold text-lg text-ink dark:text-white mb-3">STEM Learning Outcomes</h3>
+            <div class="flex flex-wrap gap-2 font-mono text-xs">
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">PH.3.04 / 3.05</span>
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">MA.3.01 / 3.03 / 3.05 / 3.09</span>
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">ST.3.02</span>
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">CH.3.01 / 3.02 / 3.03 / 3.07</span>
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">EAL.3.01–3.03</span>
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">ENW.3.5.1</span>
+              <span class="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">ME.3.04</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 paper-card rounded-xl p-5 sm:p-6">
+            <h3 class="font-display font-bold text-lg text-ink dark:text-white mb-3">Future Recommendations Roadmap</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><strong class="text-navy dark:text-blue-400 block">1. Edge AI Compute</strong>Upgrade to <strong>NVIDIA Jetson Orin NX 16GB</strong> + local STEM model.</div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><strong class="text-navy dark:text-blue-400 block">2. 360° Acoustic Array</strong>Integrate <strong>reSpeaker XVF3800</strong> for classroom noise suppression.</div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><strong class="text-navy dark:text-blue-400 block">3. Battery &amp; Offline Mode</strong>Add BMS battery backup + safe shutdown + offline fallback.</div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><strong class="text-navy dark:text-blue-400 block">4. Classroom Trials</strong>Multilingual Arabic/English trials &amp; live school demonstrations.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team 28323 & Acknowledgements -->
+        <div class="reveal">
+          <h3 class="font-display font-bold text-2xl text-ink dark:text-white mb-4">Team 28323 &amp; Acknowledgements</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="paper-card rounded-xl p-5">
+              <div class="font-mono text-xs text-cobalt font-semibold">ID: 2824040</div>
+              <div class="font-display font-bold text-base mt-1">Khaled Wael Ezzat Moawad</div>
+              <p class="text-xs text-muted mt-1">Portfolio Design, Database &amp; Website, Hardware &amp; AI Integration</p>
+            </div>
+            <div class="paper-card rounded-xl p-5">
+              <div class="font-mono text-xs text-cobalt font-semibold">ID: 2824061</div>
+              <div class="font-display font-bold text-base mt-1">Mostafa Yasser Fawzy Ahmed Elshawaf</div>
+              <p class="text-xs text-muted mt-1">Poster Lead, 3D CAD &amp; System Mechanism, Data Analysis &amp; Hardware</p>
+            </div>
+            <div class="paper-card rounded-xl p-5">
+              <div class="font-mono text-xs text-cobalt font-semibold">ID: 2824070</div>
+              <div class="font-display font-bold text-base mt-1">Saeed Mohammad Saeed Metwaly</div>
+              <p class="text-xs text-muted mt-1">Research, Abstract &amp; Recommendations, Brochure, APA Verification &amp; Testing</p>
+            </div>
+          </div>
+          <div class="mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-muted dark:text-slate-300">
+            <strong class="text-ink dark:text-white">Supervisors &amp; Acknowledgements:</strong> Capstone Supervisors <strong>Mrs. Ola</strong> &amp; <strong>Mrs. Neamat</strong>; Physics Teacher <strong>Mr. Mostafa</strong>; and School Principal <strong>Mr. Nader</strong>.
+          </div>
+        </div>
+
+        <!-- Collapsible APA 7th Edition References (14 Sources) -->
+        <div class="paper-card rounded-xl p-5 sm:p-6 reveal">
+          <button id="apa-toggle" class="w-full flex items-center justify-between text-left min-h-[44px]">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase text-cobalt">14 Verified Sources</span>
+              <h3 class="font-display font-bold text-lg text-ink dark:text-white">Literature Cited (APA 7th Edition)</h3>
+            </div>
+            <i id="apa-chevron" data-lucide="chevron-down" class="w-5 h-5 text-muted transition-transform"></i>
+          </button>
+          <ol id="apa-list" class="hidden mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs text-muted dark:text-slate-400 list-decimal pl-5 leading-relaxed">
+            <li>Bloom, B. S. (1984). The 2 sigma problem: The search for methods of group instruction as effective as one-to-one tutoring. <em>Educational Researcher</em>, 13(6), 4–16. <a href="https://doi.org/10.3102/0013189X013006004" target="_blank" rel="noopener" class="text-cobalt underline">https://doi.org/10.3102/0013189X013006004</a></li>
+            <li>FastAPI. (2025). <em>FastAPI framework, high performance, easy to learn, fast to code, ready for production</em>. <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener" class="text-cobalt underline">https://fastapi.tiangolo.com/</a></li>
+            <li>Holmes, W., Bialik, M., &amp; Fadel, C. (2019). <em>Artificial intelligence in education: Promises and implications for teaching and learning</em>. Center for Curriculum Redesign.</li>
+            <li>Kasneci, E., Sessler, K., Küchemann, S., Bannert, M., Dementieva, D., Fischer, F., ... &amp; Kasneci, G. (2023). ChatGPT for good? On opportunities and challenges of large language models for education. <em>Learning and Individual Differences</em>, 103, 102274. <a href="https://doi.org/10.1016/j.lindif.2023.102274" target="_blank" rel="noopener" class="text-cobalt underline">https://doi.org/10.1016/j.lindif.2023.102274</a></li>
+            <li>Ministry of Planning and Economic Development. (2023). <em>Egypt Vision 2030: Sustainable Development Strategy</em>. Government of Egypt. <a href="https://mped.gov.eg/" target="_blank" rel="noopener" class="text-cobalt underline">https://mped.gov.eg/</a></li>
+            <li>NVIDIA Corporation. (2024). <em>NVIDIA Jetson Orin NX Series Modules Technical Specifications</em>. <a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/" target="_blank" rel="noopener" class="text-cobalt underline">https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/</a></li>
+            <li>Oppenheim, A. V., &amp; Schafer, R. W. (2010). <em>Discrete-time signal processing</em> (3rd ed.). Pearson.</li>
+            <li>PostgreSQL Global Development Group. (2025). <em>PostgreSQL Documentation</em>. <a href="https://www.postgresql.org/docs/" target="_blank" rel="noopener" class="text-cobalt underline">https://www.postgresql.org/docs/</a></li>
+            <li>Raspberry Pi Ltd. (2024). <em>Raspberry Pi 4 Model B Datasheet</em>. <a href="https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-datasheet.pdf" target="_blank" rel="noopener" class="text-cobalt underline">https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-datasheet.pdf</a></li>
+            <li>Seeed Studio. (2024). <em>reSpeaker XVF3800 4-Mic Array Documentation</em>. <a href="https://wiki.seeedstudio.com/" target="_blank" rel="noopener" class="text-cobalt underline">https://wiki.seeedstudio.com/</a></li>
+            <li>Shannon, C. E. (1949). Communication in the presence of noise. <em>Proceedings of the IRE</em>, 37(1), 10–21. <a href="https://doi.org/10.1109/JRPROC.1949.232969" target="_blank" rel="noopener" class="text-cobalt underline">https://doi.org/10.1109/JRPROC.1949.232969</a></li>
+            <li>UNESCO. (2025). <em>Egypt Education Sector Statistics &amp; School Distribution</em>. United Nations Educational, Scientific and Cultural Organization. <a href="https://www.unesco.org/" target="_blank" rel="noopener" class="text-cobalt underline">https://www.unesco.org/</a></li>
+            <li>United Nations. (2015). <em>Transforming our world: The 2030 Agenda for Sustainable Development (SDGs 3, 4, 9)</em>. <a href="https://sdgs.un.org/2030agenda" target="_blank" rel="noopener" class="text-cobalt underline">https://sdgs.un.org/2030agenda</a></li>
+            <li>World Bank &amp; UNESCO Institute for Statistics (UIS). (2022). <em>Egypt Learning Poverty Brief</em>. World Bank Group. <a href="https://www.worldbank.org/en/topic/education/brief/learning-poverty" target="_blank" rel="noopener" class="text-cobalt underline">https://www.worldbank.org/en/topic/education/brief/learning-poverty</a></li>
+          </ol>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 text-center text-xs text-muted">
+    <div class="max-w-7xl mx-auto px-4 font-mono">
+      BLOUBY • FAYOUM STEM SCHOOL • GROUP 28323 • GRADE 12 CAPSTONE (2026–2027)
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING "ASK BLOUBY" AI VOICE ORB & DRAWER ==================== -->
+  <button id="ai-orb-btn" aria-label="Open Ask Blouby AI Voice Assistant" class="fixed bottom-5 right-5 z-50 ai-orb-pulse min-h-[52px] px-3.5 sm:px-4 py-3 rounded-full bg-navy hover:bg-cobalt text-white flex items-center gap-2.5 border border-blue-400/40 transition">
+    <span class="relative flex h-3 w-3">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
+    </span>
+    <i data-lucide="bot" class="w-5 h-5"></i>
+    <span class="hidden sm:inline font-display font-bold text-xs tracking-wide">Ask Blouby AI</span>
+  </button>
+
+  <!-- Slide-Over Backdrop -->
+  <div id="ai-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px]"></div>
+
+  <!-- Slide-Over AI Drawer (Desktop: 420px right panel; Mobile: bottom sheet up to 85vh) -->
+  <aside id="ai-drawer" aria-label="Ask Blouby AI Evaluator Guide" class="hidden fixed z-50 bottom-0 right-0 left-0 sm:left-auto sm:top-0 sm:w-[420px] max-h-[86vh] sm:max-h-screen h-[86vh] sm:h-full bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-xl border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 shadow-2xl rounded-t-2xl sm:rounded-none flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-navy text-white flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-display font-bold text-sm text-ink dark:text-white">Ask Blouby AI</h3>
+            <span id="ai-status-pill" class="px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emeraldOk border border-emerald-200 dark:border-emerald-900">READY</span>
+          </div>
+          <p class="text-[11px] text-muted dark:text-slate-400">Live Evaluator Guide &amp; Voice Demo</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="ai-autospeak-btn" title="Toggle Auto-Speak TTS" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-ink dark:text-slate-200 flex items-center gap-1">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-cobalt"></i>
+          <span id="ai-autospeak-label">TTS: ON</span>
+        </button>
+        <button id="ai-close-btn" aria-label="Close AI Drawer" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex items-center gap-1.5 overflow-x-auto">
+      <button data-aimode="evaluator" class="ai-mode-btn shrink-0 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-navy text-white">Evaluator Guide</button>
+      <button data-aimode="learn" class="ai-mode-btn shrink-0 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-800 text-muted border border-slate-200 dark:border-slate-700">Learn Mode</button>
+      <button data-aimode="solve" class="ai-mode-btn shrink-0 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-800 text-muted border border-slate-200 dark:border-slate-700">Solve Mode</button>
+      <button data-aimode="practice" class="ai-mode-btn shrink-0 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-800 text-muted border border-slate-200 dark:border-slate-700">Practice Mode</button>
+    </div>
+
+    <!-- Quick-Ask Evaluator Chips -->
+    <div class="px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto">
+      <button data-prompt="Give me the 60-second evaluator pitch for Blouby." class="ai-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/50 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-900 hover:bg-blue-100">60-Second Evaluator Pitch</button>
+      <button data-prompt="Explain the difference between 88.0% strict accuracy and 91.67% weighted accuracy." class="ai-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/50 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-900 hover:bg-blue-100">Explain 88% vs 91.67%</button>
+      <button data-prompt="Guide me step by step to solve 2x^2 - 5x + 2 = 0 in Solve Mode." class="ai-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/50 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-900 hover:bg-blue-100">Solve 2x² - 5x + 2 = 0</button>
+      <button data-prompt="Summarize the 8,480 EGP Hardware BOM and 61.6 Wh/day energy budget." class="ai-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/50 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-900 hover:bg-blue-100">BOM &amp; 61.6 Wh/day</button>
+      <button data-prompt="What are the honest limitations and future roadmap for Blouby?" class="ai-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/50 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-900 hover:bg-blue-100">Limitations &amp; Roadmap</button>
+      <button data-prompt="Open the 3D Exploded View of the hardware prototype." class="ai-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emeraldOk border border-emerald-200 dark:border-emerald-900 hover:bg-emerald-100">Open 3D Exploded View</button>
+    </div>
+
+    <!-- Chat Message History -->
+    <div id="ai-messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 text-xs sm:text-sm"></div>
+
+    <!-- Live Agent Harness Trace Bar -->
+    <div class="px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+      <div id="ai-trace-bar" class="font-mono text-[10px] text-muted dark:text-slate-400 flex flex-wrap items-center gap-1">
+        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-ink dark:text-slate-200">Input/STT</span>
+        <span>→</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-ink dark:text-slate-200">Context</span>
+        <span>→</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emeraldOk font-semibold">Policy (R=1 V=1 P=1 → X=1)</span>
+        <span>→</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-ink dark:text-slate-200">LLM/Tool</span>
+        <span>→</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-ink dark:text-slate-200">TTS</span>
+        <span id="ai-trace-time" class="ml-auto font-bold text-cobalt">0.00s</span>
+      </div>
+    </div>
+
+    <!-- Listening Waveform Banner (Hidden unless Mic Active) -->
+    <div id="ai-listening-bar" class="hidden px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-t border-amber-200 dark:border-amber-900 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs font-mono font-semibold text-amberWarn">
+        <span>LISTENING (16kHz VAD)...</span>
+        <div class="flex items-center gap-1 h-4">
+          <span class="voice-bar w-1 h-3 bg-amberWarn rounded-full" style="animation-delay:0s"></span>
+          <span class="voice-bar w-1 h-4 bg-amberWarn rounded-full" style="animation-delay:0.15s"></span>
+          <span class="voice-bar w-1 h-2.5 bg-amberWarn rounded-full" style="animation-delay:0.3s"></span>
+          <span class="voice-bar w-1 h-4 bg-amberWarn rounded-full" style="animation-delay:0.45s"></span>
+        </div>
+      </div>
+      <button id="ai-stop-mic" class="text-[11px] font-mono font-bold text-crimsonErr underline">Stop</button>
+    </div>
+
+    <!-- Input Controls -->
+    <form id="ai-form" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex items-center gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <select id="ai-lang" aria-label="Voice Language" class="h-11 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono text-ink dark:text-slate-200">
+        <option value="en-US">EN</option>
+        <option value="ar-EG">AR</option>
+      </select>
+      <button type="button" id="ai-mic-btn" aria-label="Speak to Blouby" title="Voice Input (STT)" class="min-w-[44px] h-11 flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-ink dark:text-slate-200 hover:border-cobalt transition">
+        <i data-lucide="mic" class="w-4 h-4"></i>
+      </button>
+      <input id="ai-input" type="text" placeholder="Ask about Blouby or a STEM question..." autocomplete="off" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm text-ink dark:text-white focus:outline-none focus:border-cobalt" />
+      <button type="submit" aria-label="Send Message" class="min-w-[44px] h-11 flex items-center justify-center rounded-lg bg-navy hover:bg-cobalt text-white transition">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </aside>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    lucide.createIcons();
+
+    /* ---------- Reading Progress Bar & Print Button ---------- */
+    const progressEl = document.getElementById('reading-progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progressEl.style.width = h > 0 ? `${Math.min(100, (window.scrollY / h) * 100)}%` : '0%';
+    }, { passive: true });
+    document.getElementById('print-brief-btn')?.addEventListener('click', () => window.print());
+
+    /* ---------- Theme Toggle (Light / Dark Mode) ---------- */
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const iconMoon = document.getElementById('theme-icon-moon');
+    const iconSun = document.getElementById('theme-icon-sun');
+
+    function syncThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      iconMoon.classList.toggle('hidden', isDark);
+      iconSun.classList.toggle('hidden', !isDark);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      syncThemeIcons();
+      buildAllCharts();
+    });
+    syncThemeIcons();
+
+    /* ---------- Mobile Navigation Drawer ---------- */
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    /* ---------- Scroll Reveal & Animated KPI Counters ---------- */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          entry.target.querySelectorAll('.kpi-counter').forEach(counter => {
+            if (counter.dataset.animated) return;
+            counter.dataset.animated = '1';
+            const target = parseFloat(counter.dataset.target);
+            const decimals = parseInt(counter.dataset.decimals || '0', 10);
+            const duration = 900;
+            const startTime = performance.now();
+            function step(now) {
+              const progress = Math.min((now - startTime) / duration, 1);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              const val = target * eased;
+              counter.textContent = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString();
+              if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          });
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ---------- Validation Dashboard Filter Bar ---------- */
+    document.querySelectorAll('.val-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.val-filter').forEach(b => {
+          b.className = 'val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-ink dark:text-slate-300 border border-slate-200 dark:border-slate-800';
+        });
+        btn.className = 'val-filter min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy text-white';
+
+        document.querySelectorAll('.val-card').forEach(card => {
+          const show = filter === 'all' || card.dataset.group === filter;
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+
+    /* ---------- Chart.js Registry & Theme-Aware Builder ---------- */
+    const chartRegistry = {};
+
+    function getThemeColors() {
+      const dark = document.documentElement.classList.contains('dark');
+      return {
+        dark,
+        text: dark ? '#F1F5F9' : '#0F172A',
+        muted: dark ? '#94A3B8' : '#64748B',
+        grid: dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
+        cardBg: dark ? '#111827' : '#FFFFFF'
+      };
+    }
+
+    function buildAllCharts() {
+      Object.values(chartRegistry).forEach(ch => { if (ch) ch.destroy(); });
+      const tc = getThemeColors();
+
+      /* 1. Graph (1): Learning Poverty 2D Scatter Plot + 45° Parity Line */
+      const parityPlugin = {
+        id: 'parityPlugin',
+        beforeDatasetsDraw(chart) {
+          const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+          ctx.save();
+          const x0 = x.getPixelForValue(0), y0 = y.getPixelForValue(0);
+          const x100 = x.getPixelForValue(100), y100 = y.getPixelForValue(100);
+
+          // Upper-left triangle (Boys disadvantaged: y > x)
+          ctx.fillStyle = tc.dark ? 'rgba(220, 38, 38, 0.07)' : 'rgba(220, 38, 38, 0.04)';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0); ctx.lineTo(x100, y100); ctx.lineTo(left, top);
+          ctx.closePath(); ctx.fill();
+
+          // Lower-right triangle (Girls disadvantaged: x > y)
+          ctx.fillStyle = tc.dark ? 'rgba(37, 99, 235, 0.07)' : 'rgba(37, 99, 235, 0.04)';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0); ctx.lineTo(x100, y100); ctx.lineTo(right, bottom);
+          ctx.closePath(); ctx.fill();
+
+          // 45° Parity line (y = x)
+          ctx.strokeStyle = tc.muted;
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0); ctx.lineTo(x100, y100);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = tc.muted;
+          ctx.font = '600 10px JetBrains Mono, monospace';
+          ctx.fillText('Boys higher (y > x)', left + 8, top + 16);
+          ctx.textAlign = 'right';
+          ctx.fillText('Girls higher (x > y)', right - 8, bottom - 10);
+          ctx.restore();
+        },
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const egyPoint = chart.getDatasetMeta(1).data[0];
+          if (!egyPoint) return;
+          ctx.save();
+          ctx.fillStyle = '#DC2626';
+          ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('EGY (65%, 74%)', egyPoint.x + 10, egyPoint.y - 6);
+          ctx.restore();
+        }
+      };
+
+      chartRegistry.poverty = new Chart(document.getElementById('chart-learning-poverty-scatter'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Regional Reference Economies',
+              data: [{ x: 18, y: 22 }, { x: 28, y: 31 }, { x: 38, y: 44 }, { x: 46, y: 52 }, { x: 54, y: 58 }, { x: 72, y: 76 }, { x: 82, y: 80 }],
+              backgroundColor: tc.dark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(100, 116, 139, 0.35)',
+              pointRadius: 5,
+            },
+            {
+              label: 'EGY (Egypt)',
+              data: [{ x: 65, y: 74 }],
+              backgroundColor: '#DC2626',
+              borderColor: '#FFFFFF',
+              borderWidth: 2,
+              pointRadius: 8,
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: tc.text, boxWidth: 10 } } },
+          scales: {
+            x: { min: 0, max: 100, title: { display: true, text: 'Learning poverty, girls (%)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } },
+            y: { min: 0, max: 100, title: { display: true, text: 'Learning poverty, boys (%)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } }
+          }
+        },
+        plugins: [parityPlugin]
+      });
+
+      /* 2. Graph (2): Egypt School Sector Distribution Bar Chart */
+      const schoolLabelPlugin = {
+        id: 'schoolLabelPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const counts = ['52,375 schools (84.4%)', '9,681 schools (15.6%)'];
+          ctx.save();
+          ctx.fillStyle = tc.text;
+          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          chart.getDatasetMeta(0).data.forEach((bar, i) => {
+            ctx.fillText(counts[i], bar.x, bar.y - 8);
+          });
+          ctx.restore();
+        }
+      };
+
+      chartRegistry.schools = new Chart(document.getElementById('chart-egypt-schools-bar'), {
+        type: 'bar',
+        data: {
+          labels: ['Public Schools', 'Private Schools'],
+          datasets: [{
+            label: 'Percentage of Total Schools (%)',
+            data: [84.4, 15.6],
+            backgroundColor: ['#1E3A8A', '#0891B2'],
+            borderRadius: 8,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tc.text, font: { weight: '600' } } },
+            y: { min: 0, max: 100, title: { display: true, text: 'Percentage of total schools (%)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } }
+          }
+        },
+        plugins: [schoolLabelPlugin]
+      });
+
+      /* 3. Results Graph (2): Educational Answer Quality (150 Attempts) */
+      const qualityPlugin = {
+        id: 'qualityPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+          ctx.save();
+          // Vertical dashed 80% target line at 120
+          const tx = x.getPixelForValue(120);
+          ctx.strokeStyle = '#1E3A8A';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(tx, top); ctx.lineTo(tx, bottom); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = tc.dark ? '#60A5FA' : '#1E3A8A';
+          ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('80% Target (120)', tx, top - 6);
+
+          // Direct bar value labels
+          const lbls = ['132 / 150 — 88.0%', '11 / 150 — 7.3%', '7 / 150 — 4.7%'];
+          ctx.fillStyle = tc.text;
+          ctx.textAlign = 'left';
+          ctx.font = '600 11px JetBrains Mono, monospace';
+          chart.getDatasetMeta(0).data.forEach((bar, i) => {
+            const xPos = i === 0 ? bar.x - 122 : bar.x + 8;
+            ctx.fillStyle = i === 0 ? '#FFFFFF' : tc.text;
+            ctx.fillText(lbls[i], xPos, bar.y + 4);
+          });
+          ctx.restore();
+        }
+      };
+
+      chartRegistry.quality = new Chart(document.getElementById('chart-res-quality'), {
+        type: 'bar',
+        data: {
+          labels: ['Fully Correct', 'Partially Correct', 'No Final Answer'],
+          datasets: [{
+            data: [132, 11, 7],
+            backgroundColor: ['#059669', '#D97706', '#DC2626'],
+            borderRadius: 6,
+            barPercentage: 0.65
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 20, right: 16 } },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { min: 0, max: 150, title: { display: true, text: 'Evaluated Attempts (n = 150)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } },
+            y: { grid: { display: false }, ticks: { color: tc.text, font: { weight: '600' } } }
+          }
+        },
+        plugins: [qualityPlugin]
+      });
+
+      /* 4. Results Graph (3): Voice Pipeline Latency Breakdown (3 Trials) */
+      const latencyPlugin = {
+        id: 'latencyPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+          ctx.save();
+          const mx = x.getPixelForValue(3.427);
+          ctx.strokeStyle = '#DC2626';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(mx, top); ctx.lineTo(mx, bottom); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#DC2626';
+          ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Mean: 3.427 s', mx, top - 6);
+
+          const totals = ['4.570 s', '3.330 s', '2.381 s'];
+          const lastMeta = chart.getDatasetMeta(3);
+          ctx.fillStyle = tc.text;
+          ctx.textAlign = 'left';
+          lastMeta.data.forEach((bar, i) => {
+            ctx.fillText(totals[i], bar.x + 6, bar.y + 4);
+          });
+          ctx.restore();
+        }
+      };
+
+      chartRegistry.latency = new Chart(document.getElementById('chart-res-latency'), {
+        type: 'bar',
+        data: {
+          labels: ['Trial 1 (Max)', 'Trial 2 (Mid)', 'Trial 3 (Min)'],
+          datasets: [
+            { label: 'STT', data: [1.230, 0.920, 0.651], backgroundColor: '#1E3A8A' },
+            { label: 'AI', data: [1.621, 1.150, 0.850], backgroundColor: '#2563EB' },
+            { label: 'TTS', data: [1.280, 0.980, 0.720], backgroundColor: '#0891B2' },
+            { label: 'Other', data: [0.439, 0.280, 0.160], backgroundColor: '#94A3B8', borderRadius: { topRight: 6, bottomRight: 6 } }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 20, right: 54 } },
+          plugins: { legend: { position: 'bottom', labels: { color: tc.text, boxWidth: 10 } } },
+          scales: {
+            x: { stacked: true, min: 0, max: 5.0, title: { display: true, text: 'Time (seconds)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } },
+            y: { stacked: true, grid: { display: false }, ticks: { color: tc.text, font: { weight: '600' } } }
+          }
+        },
+        plugins: [latencyPlugin]
+      });
+
+      /* 5. Results Graph (4): Tool-Use Evidence (50 Questions) */
+      const toolLabelPlugin = {
+        id: 'toolLabelPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const lbls = ['32/35 (91.43%)', '14/15 (93.3%)'];
+          ctx.save();
+          ctx.fillStyle = tc.text;
+          ctx.font = '700 11px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          const lastMeta = chart.getDatasetMeta(2);
+          lastMeta.data.forEach((bar, i) => {
+            ctx.fillText(lbls[i], bar.x + 8, bar.y + 4);
+          });
+          ctx.restore();
+        }
+      };
+
+      chartRegistry.tools = new Chart(document.getElementById('chart-res-tools'), {
+        type: 'bar',
+        data: {
+          labels: ['Required Tool (n=35)', 'No Tools Requested (n=15)'],
+          datasets: [
+            { label: 'Confirmed Compliant', data: [32, 14], backgroundColor: '#059669' },
+            { label: 'Omitted', data: [2, 0], backgroundColor: '#DC2626' },
+            { label: 'Incomplete Evidence', data: [1, 1], backgroundColor: '#D97706', borderRadius: { topRight: 6, bottomRight: 6 } }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 95 } },
+          plugins: { legend: { position: 'bottom', labels: { color: tc.text, boxWidth: 10 } } },
+          scales: {
+            x: { stacked: true, min: 0, max: 40, title: { display: true, text: 'Questions Count (n = 50)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } },
+            y: { stacked: true, grid: { display: false }, ticks: { color: tc.text, font: { weight: '600' } } }
+          }
+        },
+        plugins: [toolLabelPlugin]
+      });
+
+      /* 6. Power Distribution Doughnut */
+      chartRegistry.powerDist = new Chart(document.getElementById('chart-power-dist'), {
+        type: 'doughnut',
+        data: {
+          labels: ['RPi 4B (4.00W • 51.9%)', '7" Screen (3.00W • 39.0%)', 'USB Speaker (0.50W • 6.5%)', 'USB Mic (0.20W • 2.6%)'],
+          datasets: [{ data: [4.0, 3.0, 0.5, 0.2], backgroundColor: ['#1E3A8A', '#2563EB', '#0891B2', '#D97706'], borderColor: tc.cardBg, borderWidth: 2 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '58%',
+          plugins: { legend: { position: 'bottom', labels: { color: tc.text, boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+
+      /* 7. Multi-Period Energy Projection Bar Chart */
+      const h = parseInt(document.getElementById('hours-slider').value, 10);
+      const dayWh = 7.70 * h;
+      chartRegistry.energyProj = new Chart(document.getElementById('chart-energy-proj'), {
+        type: 'bar',
+        data: {
+          labels: ['1 Hour (Wh)', '1 Day (Wh)', '1 Week (Wh)', '1 Month (Wh)', '6 Months (Wh)'],
+          datasets: [{
+            label: 'Energy (Wh)',
+            data: [7.7, dayWh, dayWh * 7, dayWh * 30, dayWh * 180],
+            backgroundColor: ['#64748B', '#2563EB', '#1E3A8A', '#059669', '#D97706'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tc.text, font: { size: 11 } } },
+            y: { type: 'logarithmic', title: { display: true, text: 'Energy (Wh, log scale)', color: tc.text }, grid: { color: tc.grid }, ticks: { color: tc.muted } }
+          }
+        }
+      });
+    }
+
+    /* ---------- Interactive Power Slider ---------- */
+    const hSlider = document.getElementById('hours-slider');
+    function updatePower() {
+      const h = parseInt(hSlider.value, 10);
+      const dayWh = 7.70 * h;
+      document.getElementById('hours-val').textContent = `${h} h/day`;
+      document.getElementById('e-daily-wh').textContent = `${dayWh.toFixed(2)} Wh`;
+      document.getElementById('e-joules').textContent = `${Math.round(dayWh * 3600).toLocaleString()} J`;
+      document.getElementById('e-weekly').textContent = `${(dayWh * 7).toFixed(1)} Wh`;
+      document.getElementById('e-monthly').textContent = `${((dayWh * 30) / 1000).toFixed(3)} kWh`;
+      document.getElementById('e-6month').textContent = `${((dayWh * 180) / 1000).toFixed(3)} kWh`;
+      if (chartRegistry.energyProj) {
+        chartRegistry.energyProj.data.datasets[0].data = [7.7, dayWh, dayWh * 7, dayWh * 30, dayWh * 180];
+        chartRegistry.energyProj.update('none');
+      }
+    }
+    hSlider.addEventListener('input', updatePower);
+
+    /* ---------- Portfolio p.21 VAD Visualizer (Silence | Speech | Silence | Speech | Silence) ---------- */
+    const vadSlider = document.getElementById('vad-thresh');
+    function initDSP() {
+      const canvas = document.getElementById('dsp-canvas');
+      const ctx = canvas.getContext('2d');
+      const readout = document.getElementById('vad-energy-readout');
+      let phase = 0;
+
+      function draw() {
+        const w = canvas.width = canvas.clientWidth || 680;
+        const h = canvas.height = canvas.clientHeight || 208;
+        const thresh = parseFloat(vadSlider.value);
+        document.getElementById('vad-thresh-val').textContent = thresh.toFixed(2);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(0, 0, w, h);
+
+        // 5 Segments: Silence (0-0.18), Speech (0.18-0.44), Silence (0.44-0.58), Speech (0.58-0.84), Silence (0.84-1.0)
+        const segs = [
+          { a: 0.0, b: 0.18, speech: false, label: 'Silence' },
+          { a: 0.18, b: 0.44, speech: true, label: 'Speech' },
+          { a: 0.44, b: 0.58, speech: false, label: 'Silence' },
+          { a: 0.58, b: 0.84, speech: true, label: 'Speech' },
+          { a: 0.84, b: 1.0, speech: false, label: 'Silence' }
+        ];
+
+        segs.forEach(s => {
+          const x1 = s.a * w, x2 = s.b * w;
+          if (s.speech) {
+            ctx.fillStyle = 0.412 >= thresh ? 'rgba(5, 150, 105, 0.16)' : 'rgba(217, 119, 6, 0.12)';
+            ctx.fillRect(x1, 0, x2 - x1, h);
+          }
+          ctx.fillStyle = s.speech ? '#34D399' : '#94A3B8';
+          ctx.font = '600 11px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(s.label, (x1 + x2) / 2, h - 10);
+        });
+
+        // Threshold lines
+        const ty = h * 0.42 * thresh;
+        ctx.strokeStyle = '#D97706';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2 - ty); ctx.lineTo(w, h / 2 - ty);
+        ctx.moveTo(0, h / 2 + ty); ctx.lineTo(w, h / 2 + ty);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Waveform
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += 2) {
+          const u = x / w;
+          const inSpeech = (u >= 0.18 && u <= 0.44) || (u >= 0.58 && u <= 0.84);
+          const env = inSpeech ? 0.65 * Math.sin(((u >= 0.58 ? u - 0.58 : u - 0.18) / 0.26) * Math.PI) : 0.06;
+          const y = h / 2 + Math.sin(x * 0.14 + phase) * (h * 0.42 * env) * (0.7 + 0.3 * Math.cos(x * 0.04));
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const detected = 0.412 >= thresh;
+        readout.textContent = detected ? `Peak Speech E_frame: 0.412 ≥ ${thresh.toFixed(2)} (DETECTED)` : `Peak Speech E_frame: 0.412 < ${thresh.toFixed(2)} (MISSED)`;
+        readout.className = detected
+          ? 'absolute top-3 right-3 px-2.5 py-1 rounded font-mono text-[11px] font-semibold bg-emeraldOk text-white'
+          : 'absolute top-3 right-3 px-2.5 py-1 rounded font-mono text-[11px] font-semibold bg-crimsonErr text-white';
+
+        phase += 0.08;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* ---------- Three.js Dark CAD Studio ---------- */
+    const cadState = { exploded: false, autoSpin: true, screenMode: 'learn', rotY: 0.4, rotX: 0.2, zoom: 7.4, viewLabel: 'FRONT', aiState: 'idle' };
+    function initThreeCAD() {
+      const container = document.getElementById('three-canvas-container');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(0, 1.4, cadState.zoom);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xf1f5f9, 0.78));
+      const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(5, 8, 6); scene.add(key);
+      const fill = new THREE.DirectionalLight(0x93c5fd, 0.55); fill.position.set(-5, 3, 2); scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xe2e8f0, 0.5); rim.position.set(0, 4, -6); scene.add(rim);
+
+      const grid = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+      grid.position.y = -1.35;
+      scene.add(grid);
+
+      const device = new THREE.Group();
+      scene.add(device);
+
+      const whiteShell = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42, metalness: 0.05 });
+      const slateTrim = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.2 });
+      const cobaltTrim = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.3 });
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.65 });
+      const pcbMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.15 });
+      const silverMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x2563eb, emissiveIntensity: 1.1 });
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 2.25), slateTrim);
+      base.position.set(0, -1.18, 0);
+      device.add(base);
+
+      const shell = new THREE.Group();
+      device.add(shell);
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(3.12, 1.9, 1.85), whiteShell);
+      body.position.set(0, -0.02, -0.15);
+      shell.add(body);
+
+      const accentBand = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.06, 1.88), cobaltTrim);
+      accentBand.position.set(0, -0.92, -0.15);
+      shell.add(accentBand);
+
+      for (let i = -3; i <= 3; i++) {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.055, 0.05), darkMetal);
+        vent.position.set(0, i * 0.18, -1.09);
+        shell.add(vent);
+      }
+
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.85, 0.65), darkMetal);
+      grille.position.set(1.57, -0.1, -0.1);
+      shell.add(grille);
+
+      const mic = new THREE.Group();
+      mic.position.set(0, 1.02, 0.05);
+      const micBody = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.16, 24), darkMetal);
+      const micLed = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.025, 10, 32), ledMat);
+      micLed.rotation.x = Math.PI / 2; micLed.position.y = 0.08;
+      mic.add(micBody, micLed);
+      shell.add(mic);
+
+      const sCanvas = document.createElement('canvas');
+      sCanvas.width = 512; sCanvas.height = 320;
+      const sctx = sCanvas.getContext('2d');
+      const sTex = new THREE.CanvasTexture(sCanvas);
+
+      const screenGroup = new THREE.Group();
+      screenGroup.position.set(0, 0.02, 0.9);
+      screenGroup.rotation.x = -0.22;
+      device.add(screenGroup);
+
+      const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.96, 1.84, 0.14), darkMetal);
+      const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.62), new THREE.MeshBasicMaterial({ map: sTex }));
+      screenFace.position.z = 0.08;
+      screenGroup.add(bezel, screenFace);
+
+      const internals = new THREE.Group();
+      internals.position.set(0, -0.35, -0.1);
+      device.add(internals);
+
+      internals.add(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.1, 1.38), pcbMat));
+      [[-0.25, 0.12, 0.05, 0.42], [0.28, 0.11, 0.15, 0.26], [-0.58, 0.11, -0.22, 0.24]].forEach(([x, y, z, s]) => {
+        const hs = new THREE.Mesh(new THREE.BoxGeometry(s, 0.12, s), silverMat);
+        hs.position.set(x, y, z);
+        internals.add(hs);
+      });
+
+      for (let i = 0; i < 3; i++) {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.26), silverMat);
+        p.position.set(0.96, 0.14, -0.4 + i * 0.4);
+        internals.add(p);
+      }
+
+      const gpio = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 0.14), darkMetal);
+      gpio.position.set(-0.2, 0.1, -0.54);
+      internals.add(gpio);
+
+      const wireRed = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.5), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+      wireRed.position.set(-0.32, 0.22, -0.26);
+      const wireBlk = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.5), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+      wireBlk.position.set(-0.22, 0.22, -0.26);
+      internals.add(wireRed, wireBlk);
+
+      const fanFrame = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.16, 0.68), darkMetal);
+      fanFrame.position.set(-0.25, 0.34, 0.05);
+      internals.add(fanFrame);
+
+      const blades = new THREE.Group();
+      blades.position.set(-0.25, 0.36, 0.05);
+      for (let b = 0; b < 5; b++) {
+        const bl = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.03, 0.08), new THREE.MeshStandardMaterial({ color: 0x60a5fa }));
+        bl.rotation.y = (b * Math.PI * 2) / 5;
+        bl.position.x = Math.cos((b * Math.PI * 2) / 5) * 0.13;
+        bl.position.z = Math.sin((b * Math.PI * 2) / 5) * 0.13;
+        blades.add(bl);
+      }
+      internals.add(blades);
+
+      function renderScreen(t) {
+        const modes = {
+          learn: { col: '#059669', title: 'LEARN MODE', sub: 'Nyquist-Shannon: f_s = 16 kHz, f_N = 8 kHz' },
+          solve: { col: '#2563EB', title: 'SOLVE MODE', sub: '2x² - 5x + 2 = 0  =>  Δ = 9  =>  x = 2, 1/2' },
+          practice: { col: '#1E3A8A', title: 'PRACTICE MODE', sub: 'Formative Check • Saved to PostgreSQL' },
+          voice: { col: '#0891B2', title: 'VOICE LISTENING', sub: '16-bit PCM Streaming • Energy VAD Active' }
+        };
+        const m = modes[cadState.screenMode];
+        // Sync 3D LED Ring & Screen Header with Live AI Agent State
+        let activeCol = m.col;
+        let activeTitle = m.title;
+        let activeSub = m.sub;
+        if (cadState.aiState === 'listening') {
+          activeCol = '#D97706'; activeTitle = 'AI LISTENING...'; activeSub = 'Mic Active • 16kHz PCM + Energy VAD';
+        } else if (cadState.aiState === 'thinking') {
+          activeCol = '#2563EB'; activeTitle = 'AGENT HARNESS'; activeSub = 'Policy Gate X=1 • Processing Query...';
+        } else if (cadState.aiState === 'speaking') {
+          activeCol = '#059669'; activeTitle = 'BLOUBY SPEAKING'; activeSub = 'TTS Audio Stream Active';
+        }
+        ledMat.color.set(activeCol); ledMat.emissive.set(activeCol);
+        ledMat.emissiveIntensity = cadState.aiState === 'idle' ? 1.0 : (1.1 + 0.65 * Math.sin(t * 7));
+
+        sctx.fillStyle = '#0F172A'; sctx.fillRect(0, 0, 512, 320);
+        sctx.fillStyle = activeCol; sctx.fillRect(0, 0, 512, 8);
+        sctx.fillStyle = '#94A3B8'; sctx.font = 'bold 15px monospace';
+        sctx.fillText('BLOUBY AI • GROUP 28323', 24, 42);
+        sctx.fillStyle = '#FFFFFF'; sctx.font = 'bold 28px sans-serif';
+        sctx.fillText(activeTitle, 24, 92);
+        sctx.fillStyle = '#CBD5E1'; sctx.font = '16px sans-serif';
+        sctx.fillText(activeSub, 24, 128);
+
+        sctx.strokeStyle = activeCol; sctx.lineWidth = 3; sctx.beginPath();
+        for (let x = 24; x < 488; x += 6) {
+          const amp = (cadState.screenMode === 'voice' || cadState.aiState !== 'idle') ? 32 : 12;
+          const y = 205 + Math.sin(x * 0.045 + t * 5.5) * amp * Math.sin((x / 512) * Math.PI);
+          if (x === 24) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+        }
+        sctx.stroke();
+
+        sctx.fillStyle = '#1E293B'; sctx.fillRect(24, 260, 464, 38);
+        sctx.fillStyle = '#E2E8F0'; sctx.font = '13px monospace';
+        sctx.fillText('RPi 4B 8GB  |  POLICY: 100%  |  ACC: 88.0%', 46, 284);
+        sTex.needsUpdate = true;
+      }
+
+      let dragging = false, px = 0, py = 0;
+      const dom = renderer.domElement;
+      const down = (x, y) => { dragging = true; px = x; py = y; };
+      const move = (x, y) => {
+        if (!dragging) return;
+        cadState.rotY += (x - px) * 0.01;
+        cadState.rotX = Math.max(-0.5, Math.min(1.15, cadState.rotX + (y - py) * 0.008));
+        px = x; py = y;
+      };
+      const up = () => { dragging = false; };
+      dom.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', up);
+      dom.addEventListener('touchstart', e => { if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      dom.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      dom.addEventListener('touchend', up);
+      dom.addEventListener('wheel', e => { e.preventDefault(); cadState.zoom = Math.max(4.6, Math.min(10.5, cadState.zoom + e.deltaY * 0.004)); }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      const hud = document.getElementById('cad-hud-top');
+      const cTitle = document.getElementById('cad-callout-title');
+      const cDesc = document.getElementById('cad-callout-desc');
+      const updateHUD = () => { hud.textContent = `VIEW: ${cadState.viewLabel} • ENCLOSURE: ${cadState.exploded ? 'EXPLODED' : 'ASSEMBLED'} • UI: ${cadState.screenMode.toUpperCase()}`; };
+
+      document.getElementById('btn-explode').addEventListener('click', () => {
+        cadState.exploded = !cadState.exploded;
+        if (cadState.exploded) {
+          cTitle.textContent = 'Exploded Internal Assembly (RPi 4B + Cooling)';
+          cDesc.textContent = 'Reveals the Raspberry Pi 4B (8 GB) PCB, 3 aluminum heatsinks, 40-pin GPIO header, and 5V cooling fan wired to Pin 4 (+5V red) and Pin 6 (GND black).';
+        }
+        updateHUD();
+      });
+
+      const spinBtn = document.getElementById('btn-autospin');
+      spinBtn.addEventListener('click', () => {
+        cadState.autoSpin = !cadState.autoSpin;
+        spinBtn.querySelector('span').textContent = `Auto-Rotate: ${cadState.autoSpin ? 'ON' : 'OFF'}`;
+      });
+
+      const camMeta = {
+        front: [0, 0.15, 'FRONT', 'Front Angled Touchscreen & Enclosure', 'Chamfered 3D-printed housing with recessed 7-inch capacitive touchscreen for distraction-free STEM tutoring.'],
+        topRight: [0.68, 0.38, 'TOP-RIGHT', 'Top-Right Isometric Profile', 'Displays side speaker grille, cobalt accent band, angled display bezel, and top USB microphone.'],
+        top: [0, 1.1, 'TOP', 'Top Acoustic Capture Plane', 'Highlights the top-mounted USB microphone with pulsing LED ring for 16 kHz PCM capture.'],
+        back: [Math.PI, 0.2, 'BACK', 'Rear Ventilation & I/O Access', 'Shows rear thermal exhaust slots and access for USB-C power, Micro-HDMI, and USB-A ports.']
+      };
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [ry, rx, lbl, title, desc] = camMeta[btn.dataset.cam];
+          cadState.rotY = ry; cadState.rotX = rx; cadState.viewLabel = lbl;
+          cTitle.textContent = title; cDesc.textContent = desc;
+          document.querySelectorAll('.cam-btn').forEach(b => b.className = 'cam-btn px-2.5 py-1.5 rounded text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700');
+          btn.className = 'cam-btn px-2.5 py-1.5 rounded text-xs font-mono bg-cobalt text-white';
+          updateHUD();
+        });
+      });
+
+      document.querySelectorAll('.screen-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          cadState.screenMode = btn.dataset.screen;
+          document.querySelectorAll('.screen-btn').forEach(b => b.className = 'screen-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700');
+          btn.className = 'screen-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-emeraldOk text-white';
+          updateHUD();
+        });
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        if (cadState.autoSpin && !dragging) cadState.rotY += 0.0035;
+        device.rotation.y += (cadState.rotY - device.rotation.y) * 0.08;
+        device.rotation.x += (cadState.rotX - device.rotation.x) * 0.08;
+        camera.position.z += (cadState.zoom - camera.position.z) * 0.08;
+
+        shell.position.y += ((cadState.exploded ? 1.5 : 0) - shell.position.y) * 0.08;
+        screenGroup.position.z += ((cadState.exploded ? 1.8 : 0.9) - screenGroup.position.z) * 0.08;
+        whiteShell.transparent = cadState.exploded;
+        whiteShell.opacity = cadState.exploded ? 0.3 : 1.0;
+
+        blades.rotation.y += 0.25;
+        renderScreen(t);
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    /* ---------- Solve Mode Walkthrough ---------- */
+    const solveData = [
+      { t: 'Step 1: Task Identification & Policy Check', eq: '2x^2 - 5x + 2 = 0 \\implies a = 2,\\; b = -5,\\; c = 2', d: 'Agent Harness identifies a quadratic equation in Solve Mode and verifies Policy Guard before tool invocation.' },
+      { t: 'Step 2: Discriminant Calculation', eq: '\\Delta = b^2 - 4ac = (-5)^2 - 4(2)(2) = 25 - 16 = 9', d: 'Since Δ = 9 > 0 is a perfect square, two distinct real rational roots exist.' },
+      { t: 'Step 3: Compute Roots', eq: 'x = \\frac{5 \\pm \\sqrt{9}}{2(2)} = \\frac{5 \\pm 3}{4} \\implies x_1 = 2,\\; x_2 = \\frac{1}{2}', d: 'Both roots are derived step-by-step so the learner follows the algebraic method.' },
+      { t: 'Step 4: Verification by Substitution', eq: '2(2)^2 - 5(2) + 2 = 0 \\;\\checkmark \\qquad 2\\left(\\frac{1}{2}\\right)^2 - 5\\left(\\frac{1}{2}\\right) + 2 = 0 \\;\\checkmark', d: 'Substitution confirms both solutions satisfy the original equation before TTS output.' }
+    ];
+    let solveIdx = 0;
+    function renderSolve(i) {
+      solveIdx = (i + 4) % 4;
+      const s = solveData[solveIdx];
+      const box = document.getElementById('solve-content');
+      box.innerHTML = `<div class="font-mono text-xs font-semibold text-cobalt uppercase mb-2">${s.t}</div><div class="math-block text-sm sm:text-base font-semibold bg-white dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800 my-1">$$${s.eq}$$</div><p class="text-xs sm:text-sm text-muted dark:text-slate-300 mt-2">${s.d}</p>`;
+      if (window.renderMathInElement) renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+      document.querySelectorAll('.solve-tab').forEach((b, idx) => {
+        b.className = idx === solveIdx ? 'solve-tab min-h-[40px] px-2 py-2 rounded-lg text-xs font-mono font-semibold bg-navy text-white' : 'solve-tab min-h-[40px] px-2 py-2 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 text-muted';
+      });
+    }
+    document.querySelectorAll('.solve-tab').forEach(b => b.addEventListener('click', () => renderSolve(parseInt(b.dataset.step, 10))));
+    document.getElementById('solve-prev').addEventListener('click', () => renderSolve(solveIdx - 1));
+    document.getElementById('solve-next').addEventListener('click', () => renderSolve(solveIdx + 1));
+
+    /* ---------- Architecture Node Details ---------- */
+    const archDetails = {
+      mic: '<strong>USB Mic (16 kHz / 16-bit PCM + VAD):</strong> Captures mono audio at 16,000 samples/s (256 kbps raw) and uses frame-energy Voice Activity Detection to segment student utterances.',
+      rpi: '<strong>Raspberry Pi 4B (8 GB):</strong> Runs the local edge device runtime managing audio I/O, touchscreen UI, WebSocket/REST transport, and GPIO Pin 4/6 cooling fan.',
+      wifi: '<strong>Wi-Fi (REST + WebSocket Streaming):</strong> Streams segmented audio frames and structured session payloads between the edge device and cloud backend.',
+      fastapi: '<strong>FastAPI Backend + STT:</strong> Handles authentication, Speech-to-Text transcription, and dispatches requests into the Agent Harness.',
+      harness: '<strong>Agent Harness (Context Builder, LLM Gateway w/ Fallback, 16-Tool Registry, Policy Guard, Deterministic Executor, Output Validator):</strong> Enforces $X = R \\land V \\land P$ authorization and validates outputs.',
+      postgres: '<strong>PostgreSQL Database:</strong> Persists student profiles, session history, and learning records across Learn, Solve, and Practice modes.',
+      tts: '<strong>TTS Synthesis:</strong> Converts validated educational responses into natural spoken audio streamed back to the Raspberry Pi.',
+      ui: '<strong>7" Touchscreen &amp; USB Speaker:</strong> Delivers synchronized visual steps and audible tutoring directly on the student desk.'
+    };
+    document.querySelectorAll('.arch-node').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.arch-node').forEach(b => b.className = 'arch-node text-left p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-cobalt transition');
+        btn.className = 'arch-node text-left p-3.5 rounded-lg border-2 border-cobalt bg-blue-50/50 dark:bg-blue-950/30 transition';
+        const d = document.getElementById('arch-detail');
+        d.innerHTML = archDetails[btn.dataset.node];
+        if (window.renderMathInElement) renderMathInElement(d, { delimiters: [{ left: '$', right: '$', display: false }] });
+      });
+    });
+
+    /* ---------- Boolean Authorization Gate ---------- */
+    function updateGate() {
+      const r = document.getElementById('toggle-r').checked ? 1 : 0;
+      const v = document.getElementById('toggle-v').checked ? 1 : 0;
+      const p = document.getElementById('toggle-p').checked ? 1 : 0;
+      const x = r & v & p;
+      const out = document.getElementById('gate-output');
+      out.className = x
+        ? 'mt-5 p-4 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 dark:border-emerald-800 flex items-center justify-between'
+        : 'mt-5 p-4 rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-800 flex items-center justify-between';
+      out.innerHTML = x
+        ? `<div><div class="font-mono text-xs text-emeraldOk font-bold">AUTHORIZED: X = 1</div><div class="text-xs text-muted dark:text-slate-300">All 3 predicates satisfied — execution permitted.</div></div><span class="px-2.5 py-1 rounded font-mono text-xs font-bold bg-emeraldOk text-white">ALLOW</span>`
+        : `<div><div class="font-mono text-xs text-crimsonErr font-bold">BLOCKED: X = 0</div><div class="text-xs text-muted dark:text-slate-300">Policy Guard denied execution (missing R, V, or P).</div></div><span class="px-2.5 py-1 rounded font-mono text-xs font-bold bg-crimsonErr text-white">BLOCK</span>`;
+
+      const tbody = document.getElementById('truth-table-body');
+      tbody.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const trR = (i >> 2) & 1, trV = (i >> 1) & 1, trP = i & 1, trX = trR & trV & trP;
+        const active = trR === r && trV === v && trP === p;
+        const tr = document.createElement('tr');
+        tr.className = active ? (trX ? 'bg-emerald-100 dark:bg-emerald-950/60 font-bold' : 'bg-red-100 dark:bg-red-950/60 font-bold') : '';
+        tr.innerHTML = `<td class="py-2">${trR}</td><td class="py-2">${trV}</td><td class="py-2">${trP}</td><td class="py-2">${trX}</td><td class="py-2">${trX ? '<span class="text-emeraldOk">ALLOW</span>' : '<span class="text-crimsonErr">BLOCK</span>'}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+    ['toggle-r', 'toggle-v', 'toggle-p'].forEach(id => document.getElementById(id).addEventListener('change', updateGate));
+    updateGate();
+
+    /* ---------- APA Toggle ---------- */
+    document.getElementById('apa-toggle').addEventListener('click', () => {
+      document.getElementById('apa-list').classList.toggle('hidden');
+      document.getElementById('apa-chevron').classList.toggle('rotate-180');
+    });
+
+    /* ---------- LIVE VOICE-ENABLED "ASK BLOUBY" AI AGENT (GEMINI + OFFLINE FALLBACK) ---------- */
+    (function initBloubyAgent() {
+      const drawer = document.getElementById('ai-drawer');
+      const backdrop = document.getElementById('ai-drawer-backdrop');
+      const messagesEl = document.getElementById('ai-messages');
+      const form = document.getElementById('ai-form');
+      const inputEl = document.getElementById('ai-input');
+      const statusPill = document.getElementById('ai-status-pill');
+      const traceTime = document.getElementById('ai-trace-time');
+      const micBtn = document.getElementById('ai-mic-btn');
+      const listenBar = document.getElementById('ai-listening-bar');
+      const langSel = document.getElementById('ai-lang');
+      const autoSpeakBtn = document.getElementById('ai-autospeak-btn');
+      const autoSpeakLbl = document.getElementById('ai-autospeak-label');
+
+      let aiMode = 'evaluator';
+      let autoSpeak = true;
+      let recognition = null;
+      let isListening = false;
+
+      const SYSTEM_PROMPT = `You are Blouby, the AI-Powered Personalized Learning Assistant built by Group 28323 at Fayoum STEM School (Grade 12, Semester 1, 2026-2027).
+Team 28323: Khaled Wael Ezzat Moawad (2824040), Mostafa Yasser Fawzy Ahmed Elshawaf (2824061), Saeed Mohammad Saeed Metwaly (2824070).
+Supervisors: Mrs. Ola & Mrs. Neamat. Acknowledgments: Mr. Mostafa (Physics Teacher) & Mr. Nader (Principal).
+Verified Capstone Metrics (NEVER invent or alter numbers):
+- Educational Answer Quality (150 attempts = 50 prompts x 3 runs): 132/150 Fully Correct (88.0% strict accuracy, exceeds >=80% target), 11/150 Partially Correct (7.3%), 7/150 No Final Answer (4.7%). Weighted accuracy = (132 + 0.5*11)/150 = 91.67%. Completion = 143/150 = 95.33%. Scope note: repeated runs on 50 prompts are not statistically independent.
+- Voice Pipeline Latency (3 successful trials): Mean = 3.427 s (min 2.381 s, mid 3.330 s, max 4.570 s; range 2.189 s). Preliminary 3-trial sample.
+- Policy Access Control: 100% (54/54 cases: 12 allowed, 42 blocked) via deterministic Boolean Gate X = R AND V AND P. Tool-use compliance: 32/35 (91.43%) required-tool confirmed; 46/50 (92%) overall poster metric. Software tests: 288 passed (163 backend + 125 device runtime).
+- Power & Energy: 7.70 W across 4 evaluated loads (RPi 4B 4.00W + 7" Screen 3.00W = 90.9%, USB Speaker 0.50W, USB Mic 0.20W). At 8 h/day = 61.6 Wh/day (221,760 J), 431.2 Wh/week, 1.848 kWh/month, 11.088 kWh/6-months. Excludes 5V fan, adapter losses, standby, and cloud.
+- Acoustic DSP: 16 kHz sampling, 16-bit PCM, Nyquist f_N = 8,000 Hz, T_s = 62.5 us, 256 kbps (32 kB/s). Formal classroom SNR/WER calibration pending.
+- Hardware BOM (8,480 EGP): RPi 4B 8GB (7,780), Power Adapter (250), 3 Micro-HDMI (150), USB Speaker (145), 2 USB Mics (120), 5V Cooling Fan on GPIO Pin 4/6 (35), 7" Touchscreen (Reused), 3 Heatsinks (Free), 3D-Printed Enclosure (School Lab).
+- National Context: Egypt Learning Poverty 74% boys / 65% girls (World Bank & UNESCO UIS, 2022); Public schools 84.4% (52,375) vs Private 15.6% (9,681) (UNESCO 2025, ~25.8M students). Aligned with Egypt Vision 2030 & UN SDGs 3, 4, 9.
+- Future Roadmap: NVIDIA Jetson Orin NX 16GB + local STEM LLM, reSpeaker XVF3800 360° mic array, BMS battery + offline mode, classroom multilingual trials.
+Be concise (3-5 sentences max unless solving a math step), professional, and evaluator-ready. In Solve Mode, guide step-by-step without dumping raw answers.`;
+
+      function setAIState(state) {
+        cadState.aiState = state;
+        const map = {
+          idle: ['READY', 'bg-emerald-50 dark:bg-emerald-950/60 text-emeraldOk border-emerald-200 dark:border-emerald-900'],
+          listening: ['LISTENING', 'bg-amber-50 dark:bg-amber-950/60 text-amberWarn border-amber-200 dark:border-amber-900'],
+          thinking: ['HARNESS...', 'bg-blue-50 dark:bg-blue-950/60 text-cobalt border-blue-200 dark:border-blue-900'],
+          speaking: ['SPEAKING', 'bg-emerald-50 dark:bg-emerald-950/60 text-emeraldOk border-emerald-200 dark:border-emerald-900']
+        };
+        const [txt, cls] = map[state] || map.idle;
+        statusPill.textContent = txt;
+        statusPill.className = `px-2 py-0.5 rounded font-mono text-[10px] font-semibold border ${cls}`;
+      }
+
+      function openDrawer() {
+        drawer.classList.remove('hidden');
+        backdrop.classList.remove('hidden');
+        lucide.createIcons();
+      }
+      function closeDrawer() {
+        drawer.classList.add('hidden');
+        backdrop.classList.add('hidden');
+        stopSpeaking();
+      }
+
+      document.getElementById('ai-orb-btn').addEventListener('click', openDrawer);
+      document.getElementById('hero-ai-launch').addEventListener('click', openDrawer);
+      document.getElementById('ai-close-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+
+      autoSpeakBtn.addEventListener('click', () => {
+        autoSpeak = !autoSpeak;
+        autoSpeakLbl.textContent = `TTS: ${autoSpeak ? 'ON' : 'OFF'}`;
+        if (!autoSpeak) stopSpeaking();
+      });
+
+      document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          aiMode = btn.dataset.aimode;
+          document.querySelectorAll('.ai-mode-btn').forEach(b => {
+            b.className = 'ai-mode-btn shrink-0 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-white dark:bg-slate-800 text-muted border border-slate-200 dark:border-slate-700';
+          });
+          btn.className = 'ai-mode-btn shrink-0 px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-navy text-white';
+        });
+      });
+
+      function stopSpeaking() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (cadState.aiState === 'speaking') setAIState('idle');
+      }
+
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/[*#$`]/g, '').replace(/\s+/g, ' ').trim();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = langSel.value;
+        utter.rate = 1.02;
+        utter.onstart = () => setAIState('speaking');
+        utter.onend = () => setAIState('idle');
+        utter.onerror = () => setAIState('idle');
+        window.speechSynthesis.speak(utter);
+      }
+
+      function appendMessage(role, text, navAction = null) {
+        const wrap = document.createElement('div');
+        wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+          ? 'max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-navy text-white leading-relaxed'
+          : 'max-w-[92%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-ink dark:text-slate-200 leading-relaxed space-y-2';
+
+        const p = document.createElement('div');
+        p.innerHTML = text.replace(/\n/g, '<br/>');
+        bubble.appendChild(p);
+
+        if (role === 'ai') {
+          const tools = document.createElement('div');
+          tools.className = 'flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-800';
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'inline-flex items-center gap-1 text-[11px] font-mono text-cobalt hover:underline';
+          playBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Speak';
+          playBtn.addEventListener('click', () => speakText(text));
+          tools.appendChild(playBtn);
+
+          if (navAction) {
+            const navBtn = document.createElement('button');
+            navBtn.type = 'button';
+            navBtn.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cobalt/10 text-cobalt font-mono text-[11px] font-semibold hover:bg-cobalt/20';
+            navBtn.textContent = navAction.label;
+            navBtn.addEventListener('click', () => {
+              navAction.run();
+              if (window.innerWidth < 640) closeDrawer();
+            });
+            tools.appendChild(navBtn);
+          }
+          bubble.appendChild(tools);
+        }
+
+        wrap.appendChild(bubble);
+        messagesEl.appendChild(wrap);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        lucide.createIcons();
+      }
+
+      /* Smart Page Navigation Detector */
+      function detectNavAction(q) {
+        const s = q.toLowerCase();
+        if (s.includes('exploded') || s.includes('3d')) {
+          return {
+            label: '→ Open 3D Exploded View',
+            run: () => {
+              document.getElementById('hardware-3d').scrollIntoView({ behavior: 'smooth' });
+              if (!cadState.exploded) document.getElementById('btn-explode').click();
+            }
+          };
+        }
+        if (s.includes('bom') || s.includes('cost') || s.includes('8480') || s.includes('8,480')) {
+          return { label: '→ Jump to BOM Table', run: () => document.getElementById('bom-circuit').scrollIntoView({ behavior: 'smooth' }) };
+        }
+        if (s.includes('graph') || s.includes('accuracy') || s.includes('latency') || s.includes('power') || s.includes('61.6')) {
+          return { label: '→ Jump to Validation Graphs', run: () => document.getElementById('validation').scrollIntoView({ behavior: 'smooth' }) };
+        }
+        if (s.includes('team') || s.includes('roadmap') || s.includes('edp')) {
+          return { label: '→ Jump to Team & Roadmap', run: () => document.getElementById('edp-team').scrollIntoView({ behavior: 'smooth' }) };
+        }
+        return null;
+      }
+
+      /* Offline-Safe Local Knowledge-Base Fallback */
+      function localFallback(q) {
+        const s = q.toLowerCase();
+        if (s.includes('60-second') || s.includes('pitch')) {
+          return 'Blouby (Group 28323, Fayoum STEM School) is a dedicated edge-cloud AI learning assistant built on a Raspberry Pi 4B (8 GB) for 8,480 EGP. It delivers Learn, Solve, and Practice STEM tutoring via voice and a 7-inch touchscreen, backed by a FastAPI Agent Harness with a 100% verified policy gate (54/54 cases). Across 150 attempts, Blouby achieved 88.0% strict accuracy (91.67% weighted), 3.427 s mean voice latency, and an estimated 61.6 Wh/day energy footprint.';
+        }
+        if (s.includes('88') || s.includes('91.67') || s.includes('accuracy')) {
+          return 'Across 150 evaluated attempts (50 prompts × 3 runs), 132 were fully correct, 11 partially correct (7.3%), and 7 had no final answer (4.7%). Strict accuracy is 132/150 = 88.0% (exceeding the ≥80% target), while weighted accuracy awards 0.5 credit to partial answers: (132 + 5.5)/150 = 91.67%, with 95.33% completion.';
+        }
+        if (s.includes('2x') || s.includes('solve') || s.includes('quadratic')) {
+          return 'Solve Mode — 2x² - 5x + 2 = 0:\nStep 1: Identify a = 2, b = -5, c = 2.\nStep 2: Compute the discriminant Δ = (-5)² - 4(2)(2) = 25 - 16 = 9.\nStep 3: Apply the quadratic formula x = (5 ± √9) / 4, giving x₁ = 2 and x₂ = 1/2.\nStep 4: Verify by substitution: 2(2)² - 5(2) + 2 = 0 ✓.';
+        }
+        if (s.includes('bom') || s.includes('61.6') || s.includes('power') || s.includes('cost')) {
+          return 'The prototype BOM totals 8,480 EGP, led by the Raspberry Pi 4B 8 GB (7,780 EGP), 5V USB-C adapter (250 EGP), 3 Micro-HDMI cables (150 EGP), USB speaker (145 EGP), 2 USB mics (120 EGP), and 5V cooling fan on GPIO Pin 4/6 (35 EGP), with a reused 7" touchscreen and school 3D-printed enclosure. Evaluated active power is 7.70 W across 4 loads (61.6 Wh/day or 221,760 J at 8 h/day).';
+        }
+        if (s.includes('limitation') || s.includes('roadmap') || s.includes('future')) {
+          return 'Honest scope notes: voice latency used 3 preliminary trials, repeated runs on 50 prompts are not independent, classroom SNR/WER calibration is pending, and power excludes the fan and cloud. Next steps: NVIDIA Jetson Orin NX 16 GB with local STEM LLM, reSpeaker XVF3800 360° mic array, BMS battery backup with offline mode, and multilingual classroom trials.';
+        }
+        if (s.includes('exploded') || s.includes('3d')) {
+          return 'I have prepared the 3D CAD Studio in Exploded Internals view so you can inspect the Raspberry Pi 4B (8 GB), 3 aluminum heatsinks, and the 5V cooling fan wired to GPIO Pin 4 (+5V) and Pin 6 (GND).';
+        }
+        return 'Blouby (Group 28323, Fayoum STEM) combines a Raspberry Pi 4B (8 GB) edge device with a policy-guarded FastAPI Agent Harness (100% access control across 54 cases, 88.0% strict accuracy, 3.427 s mean voice latency, 8,480 EGP BOM). Ask me about accuracy, latency, power, BOM, or a STEM problem!';
+      }
+
+      /* Gemini API Call with Exponential Backoff + Offline Fallback */
+      async function queryGemini(userText) {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: `[Active Mode: ${aiMode.toUpperCase()}] ${userText}` }] }],
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
+        };
+
+        const delays = [800, 1600];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 9000);
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (out) return out.trim();
+            throw new Error('Empty response');
+          } catch (_) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+            } else {
+              return localFallback(userText);
+            }
+          }
+        }
+        return localFallback(userText);
+      }
+
+      async function handleSend(text, fromVoice = false) {
+        const q = text.trim();
+        if (!q) return;
+        appendMessage('user', q);
+        inputEl.value = '';
+        setAIState('thinking');
+        const t0 = performance.now();
+
+        const navAction = detectNavAction(q);
+        if (q.toLowerCase().includes('exploded') && navAction) navAction.run();
+
+        const reply = await queryGemini(q);
+        const dt = ((performance.now() - t0) / 1000).toFixed(2);
+        traceTime.textContent = `${dt}s`;
+
+        appendMessage('ai', reply, navAction);
+        if (autoSpeak || fromVoice) {
+          speakText(reply);
+        } else {
+          setAIState('idle');
+        }
+      }
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        handleSend(inputEl.value, false);
+      });
+
+      document.querySelectorAll('.ai-chip').forEach(chip => {
+        chip.addEventListener('click', () => handleSend(chip.dataset.prompt, false));
+      });
+
+      /* Web Speech API (STT) */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function stopMic() {
+        if (recognition && isListening) recognition.stop();
+        isListening = false;
+        listenBar.classList.add('hidden');
+        micBtn.classList.remove('bg-amberWarn', 'text-white', 'border-amberWarn');
+        if (cadState.aiState === 'listening') setAIState('idle');
+      }
+
+      document.getElementById('ai-stop-mic').addEventListener('click', stopMic);
+
+      micBtn.addEventListener('click', () => {
+        if (!SpeechRec) {
+          appendMessage('ai', 'Voice input (Web Speech API) is not supported in this browser. You can still type any question below or use the quick-ask evaluator chips!');
+          return;
+        }
+        if (isListening) { stopMic(); return; }
+        stopSpeaking();
+        recognition = new SpeechRec();
+        recognition.lang = langSel.value;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isListening = true;
+          listenBar.classList.remove('hidden');
+          micBtn.classList.add('bg-amberWarn', 'text-white', 'border-amberWarn');
+          setAIState('listening');
+        };
+        recognition.onresult = (ev) => {
+          const transcript = ev.results[0][0].transcript;
+          stopMic();
+          handleSend(transcript, true);
+        };
+        recognition.onerror = () => {
+          stopMic();
+          appendMessage('ai', 'Could not capture audio from the microphone. Please check mic permissions or type your question.');
+        };
+        recognition.onend = () => stopMic();
+        recognition.start();
+      });
+
+      // Initial Welcome Message
+      appendMessage('ai', 'Welcome, Evaluator! I am <strong>Blouby AI</strong> (Group 28323, Fayoum STEM School). Tap the microphone to speak in English or Arabic, or click a quick-ask chip above for our 60-second pitch, verified metrics, or live Solve Mode demo.');
+    })();
+
+    /* ---------- Boot on Window Load ---------- */
+    window.onload = function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }]
+        });
+      }
+      renderSolve(0);
+      initThreeCAD();
+      buildAllCharts();
+      updatePower();
+      initDSP();
+    };
+  </script>
+</body>
+</html>
